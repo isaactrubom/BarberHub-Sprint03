@@ -1,0 +1,165 @@
+/* BarberHub · Recepción. Tokens del prototipo Figma (Sprint 01):
+   carbón #1C1C1E, azul de acción #007AFF, fondo #F2F2F7, dorado #C8A96B,
+   verde confirmada #1F7A45 / #E3F3E8, gris realizada #3F4A5A / #EEF0F5,
+   rojo cancelada #C0392B / #FDECEC. Tipografías: DM Serif Display (marca) e Inter. */
+
+.root {
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+    -fx-background-color: #F2F2F7;
+    -fx-text-fill: #1C1C1E;
+    /* Color de texto por defecto de las etiquetas (evita texto blanco dentro de ScrollPane transparentes) */
+    -fx-text-background-color: #1C1C1E;
+    -bh-azul: #007AFF;
+    -bh-carbon: #1C1C1E;
+    -bh-dorado: #C8A96B;
+}
+
+/* ---------- Barra lateral ---------- */
+.sidebar { -fx-background-color: #1C1C1E; -fx-padding: 22 14 16 14; -fx-spacing: 6; -fx-pref-width: 248; }
+.marca { -fx-font-family: "DM Serif Display"; -fx-font-size: 22px; -fx-text-fill: white; }
+.marca-sub { -fx-text-fill: #A1A1A6; -fx-font-size: 12px; }
+.menu-titulo { -fx-text-fill: #8E8E93; -fx-font-size: 11px; -fx-font-weight: bold; -fx-padding: 22 10 6 10; }
+.nav { -fx-background-color: transparent; -fx-text-fill: #D1D1D6; -fx-font-size: 14px; -fx-alignment: center-left;
+       -fx-padding: 10 12; -fx-background-radius: 10; -fx-cursor: hand; -fx-graphic-text-gap: 12; }
+.nav:hover { -fx-background-color: #2C2C2E; }
+.nav.activo { -fx-background-color: #007AFF; -fx-text-fill: white; }
+.usuario-caja { -fx-background-color: #2C2C2E; -fx-background-radius: 12; -fx-padding: 10 12; -fx-spacing: 10; }
+.usuario-nombre { -fx-text-fill: white; -fx-font-weight: bold; }
+.usuario-rol { -fx-text-fill: #A1A1A6; -fx-font-size: 12px; }
+.avatar { -fx-background-color: #C8A96B; -fx-background-radius: 999; -fx-text-fill: #1C1C1E; -fx-font-weight: bold;
+          -fx-alignment: center; }
+.icono-boton { -fx-background-color: transparent; -fx-text-fill: #A1A1A6; -fx-cursor: hand; -fx-font-size: 16px; }
+.icono-boton:hover { -fx-text-fill: white; }
+
+/* ---------- Cabecera y contenido ---------- */
+.cabecera { -fx-background-color: white; -fx-padding: 20 28; -fx-border-color: transparent transparent #E5E5EA transparent; }
+.titulo { -fx-font-size: 26px; -fx-font-weight: bold; }
+.subtitulo { -fx-text-fill: #6E6E73; -fx-font-size: 12px; }
+.contenido { -fx-padding: 22 28; -fx-spacing: 16; }
+.tarjeta { -fx-background-color: white; -fx-background-radius: 16; -fx-padding: 18;
+           -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 10, 0, 0, 2); }
+.tarjeta-titulo { -fx-font-size: 15px; -fx-font-weight: bold; }
+.etiqueta-campo { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #1C1C1E; }
+.texto-gris { -fx-text-fill: #6E6E73; }
+.texto-peq { -fx-font-size: 11px; }
+.banner-demo { -fx-background-color: #C8A96B; -fx-padding: 6 16; }
+.banner-demo .label { -fx-text-fill: #1C1C1E; -fx-font-weight: bold; -fx-font-size: 12px; }
+.metrica-valor { -fx-font-size: 30px; -fx-font-weight: bold; }
+.metrica-texto { -fx-text-fill: #6E6E73; }
+
+/* ---------- Botones ---------- */
+.button { -fx-font-family: "Inter"; -fx-cursor: hand; }
+.boton-primario { -fx-background-color: #007AFF; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 10;
+                  -fx-padding: 10 18; }
+.boton-primario:hover { -fx-background-color: #0066D6; }
+.boton-primario:disabled { -fx-background-color: #A7CCFF; -fx-opacity: 1; }
+.boton-secundario { -fx-background-color: #E8F1FF; -fx-text-fill: #007AFF; -fx-font-weight: bold;
+                    -fx-background-radius: 10; -fx-padding: 10 18; }
+.boton-secundario:hover { -fx-background-color: #D6E7FF; }
+.boton-peligro { -fx-background-color: #C0392B; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 10;
+                 -fx-padding: 10 18; }
+.boton-peligro:hover { -fx-background-color: #A93226; }
+.boton-borde { -fx-background-color: white; -fx-border-color: #D1D1D6; -fx-border-radius: 10; -fx-background-radius: 10;
+               -fx-padding: 8 12; }
+.boton-borde:hover { -fx-background-color: #F2F2F7; }
+.enlace { -fx-background-color: transparent; -fx-text-fill: #007AFF; -fx-font-weight: bold; -fx-padding: 2 4;
+          -fx-cursor: hand; -fx-font-size: 12px; }
+.enlace:hover { -fx-underline: true; }
+
+/* ---------- Formularios ---------- */
+.text-field, .combo-box, .date-picker, .text-area, .spinner { -fx-background-radius: 10; -fx-border-radius: 10;
+    -fx-border-color: #D1D1D6; -fx-background-color: white; -fx-font-size: 13px; }
+.text-field, .combo-box, .date-picker .text-field { -fx-pref-height: 40; }
+.date-picker .text-field { -fx-border-color: transparent; }
+.text-field:focused, .combo-box:focused, .text-area:focused { -fx-border-color: #007AFF; }
+.campo-error { -fx-border-color: #C0392B !important; }
+.texto-error { -fx-text-fill: #C0392B; -fx-font-size: 12px; }
+.aviso-error { -fx-background-color: #FDECEC; -fx-background-radius: 10; -fx-padding: 10 14; }
+.aviso-error .label { -fx-text-fill: #A93226; }
+.aviso-info { -fx-background-color: #EEF0F5; -fx-background-radius: 10; -fx-padding: 10 14; }
+.aviso-ok { -fx-background-color: #E3F3E8; -fx-background-radius: 10; -fx-padding: 10 14; }
+.aviso-ok .label { -fx-text-fill: #1F7A45; }
+.segmento { -fx-background-color: #F2F2F7; -fx-background-radius: 10; -fx-padding: 4; -fx-spacing: 4; }
+.segmento .toggle-button { -fx-background-color: transparent; -fx-background-radius: 8; -fx-padding: 8 16; -fx-cursor: hand; }
+.segmento .toggle-button:selected { -fx-background-color: #1C1C1E; -fx-text-fill: white; -fx-font-weight: bold; }
+
+/* ---------- Chips de estado ---------- */
+.chip { -fx-background-radius: 999; -fx-padding: 3 10; -fx-font-size: 12px; -fx-font-weight: bold; }
+.chip-confirmada { -fx-background-color: #E3F3E8; -fx-text-fill: #1F7A45; }
+.chip-realizada { -fx-background-color: #EEF0F5; -fx-text-fill: #3F4A5A; }
+.chip-cancelada { -fx-background-color: #FDECEC; -fx-text-fill: #C0392B; }
+.chip-libre { -fx-background-color: white; -fx-border-color: #C7C7CC; -fx-border-style: dashed; -fx-border-radius: 999;
+              -fx-text-fill: #6E6E73; }
+.chip-inactivo { -fx-background-color: #EEF0F5; -fx-text-fill: #6E6E73; }
+.etiqueta-origen { -fx-background-color: white; -fx-background-radius: 6; -fx-padding: 2 8; -fx-font-size: 10px;
+                   -fx-font-weight: bold; -fx-text-fill: #3F4A5A; -fx-border-color: #E5E5EA; -fx-border-radius: 6; }
+.etiqueta-nueva { -fx-background-color: #C8A96B; -fx-background-radius: 6; -fx-padding: 2 8; -fx-font-size: 10px;
+                  -fx-font-weight: bold; -fx-text-fill: #1C1C1E; }
+
+/* ---------- Agenda por barbero ---------- */
+.agenda-cabecera-barbero { -fx-padding: 10 10; -fx-spacing: 10; -fx-alignment: center-left;
+                           -fx-border-color: transparent transparent #E5E5EA transparent; }
+.agenda-barbero-nombre { -fx-font-weight: bold; -fx-font-size: 14px; }
+.agenda-hora { -fx-text-fill: #6E6E73; -fx-font-size: 12px; }
+.agenda-linea { -fx-stroke: #EEF0F5; }
+.franja-libre { -fx-background-color: white; -fx-border-color: #D1D1D6; -fx-border-style: dashed; -fx-border-radius: 8;
+                -fx-background-radius: 8; -fx-cursor: hand; }
+.franja-libre:hover { -fx-background-color: #F5F9FF; -fx-border-color: #007AFF; }
+.franja-fuera { -fx-background-color: linear-gradient(from 0px 0px to 8px 8px, repeat, #F2F2F7 0%, #F2F2F7 50%, #E9E9EE 50%, #E9E9EE 100%);
+                -fx-background-radius: 8; }
+.bloque { -fx-background-radius: 8; -fx-padding: 6 10; -fx-cursor: hand; -fx-border-width: 0 0 0 4; -fx-border-radius: 8; }
+.bloque-confirmada { -fx-background-color: #E3F3E8; -fx-border-color: #1F7A45; }
+.bloque-realizada { -fx-background-color: #EEF0F5; -fx-border-color: #3F4A5A; }
+.bloque-nueva { -fx-background-color: #EAF2FF; -fx-border-color: #007AFF; }
+.bloque:hover { -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 8, 0, 0, 2); }
+.bloque-hora { -fx-font-weight: bold; -fx-font-size: 12px; }
+.bloque-cliente { -fx-font-weight: bold; -fx-font-size: 12px; }
+.bloque-servicio { -fx-text-fill: #6E6E73; -fx-font-size: 11px; }
+.cancelada-tira { -fx-background-color: #FDECEC; -fx-background-radius: 8; -fx-padding: 4 10; }
+.cancelada-tira .label { -fx-text-fill: #C0392B; -fx-font-size: 11px; }
+.ahora-linea { -fx-stroke: #C0392B; -fx-stroke-width: 2; }
+
+/* ---------- Franjas de disponibilidad (mismo componente que la app) ---------- */
+.franja-boton { -fx-background-color: white; -fx-border-color: #D1D1D6; -fx-border-radius: 10; -fx-background-radius: 10;
+                -fx-pref-width: 86; -fx-pref-height: 46; -fx-font-weight: bold; -fx-cursor: hand; }
+.franja-boton:hover { -fx-border-color: #007AFF; }
+.franja-boton:selected { -fx-background-color: #007AFF; -fx-text-fill: white; -fx-border-color: #1C1C1E; }
+.franja-boton:disabled { -fx-opacity: 1; -fx-background-color: #F2F2F7; -fx-border-color: #E5E5EA; -fx-border-style: dashed;
+                         -fx-text-fill: #A1A1A6; -fx-font-size: 11px; }
+
+/* ---------- Tablas ---------- */
+.table-view { -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: transparent; }
+.table-view .column-header-background { -fx-background-color: white; }
+.table-view .column-header { -fx-background-color: white; -fx-border-color: transparent transparent #E5E5EA transparent;
+                             -fx-padding: 8 4; }
+.table-view .column-header .label { -fx-font-weight: bold; -fx-text-fill: #6E6E73; -fx-font-size: 12px; }
+.table-row-cell { -fx-cell-size: 44; -fx-background-color: white; -fx-border-color: transparent transparent #F2F2F7 transparent; }
+.table-row-cell:hover { -fx-background-color: #F7F9FC; }
+.table-row-cell:selected { -fx-background-color: #E8F1FF; }
+.table-row-cell:selected .text { -fx-fill: #1C1C1E; }
+.table-row-cell.fila-inactiva .text { -fx-fill: #A1A1A6; }
+
+/* ---------- Estados de pantalla ---------- */
+.estado-caja { -fx-spacing: 12; -fx-alignment: center; -fx-padding: 40; }
+.estado-titulo { -fx-font-size: 16px; -fx-font-weight: bold; }
+.estado-icono { -fx-font-size: 34px; }
+.progress-indicator { -fx-progress-color: #007AFF; }
+
+/* ---------- Panel lateral, avisos y diálogos ---------- */
+.panel-lateral { -fx-background-color: white; -fx-padding: 22; -fx-spacing: 14; -fx-pref-width: 380;
+                 -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.18), 24, 0, -4, 0); }
+.fila-detalle { -fx-padding: 8 0; -fx-border-color: transparent transparent #F2F2F7 transparent; }
+.toast { -fx-background-color: #1C1C1E; -fx-background-radius: 12; -fx-padding: 12 16; -fx-spacing: 10;
+         -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 16, 0, 0, 4); }
+.toast .label { -fx-text-fill: white; }
+.toast-titulo { -fx-text-fill: #C8A96B !important; -fx-font-weight: bold; }
+.dialog-pane { -fx-background-color: white; -fx-font-family: "Inter"; }
+.dialog-pane .header-panel { -fx-background-color: white; }
+.dialog-pane .header-panel .label { -fx-font-size: 16px; -fx-font-weight: bold; }
+.scroll-pane { -fx-background-color: transparent; -fx-background: transparent; }
+.scroll-pane > .viewport { -fx-background-color: transparent; }
+.check-box .box { -fx-background-radius: 5; }
+.check-box:selected .box { -fx-background-color: #007AFF; }
+.check-box:selected .mark { -fx-background-color: white; }
+.chip-elegida { -fx-background-color: #007AFF; -fx-text-fill: white; }
