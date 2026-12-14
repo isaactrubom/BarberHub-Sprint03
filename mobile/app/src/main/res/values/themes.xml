@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.BarberHub" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F2F2F7</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+</resources>

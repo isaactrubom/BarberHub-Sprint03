@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.barberhub.app.ContratoDtoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-14T21:39:58" hostname="vm" time="0.799">
+  <properties/>
+  <testcase name="losEjemplosDelContratoSeLeenConLosDtosEnModoEstricto" classname="com.barberhub.app.ContratoDtoTest" time="0.582"/>
+  <testcase name="losDatosDelModoDemoSonLosEjemplosDelContrato" classname="com.barberhub.app.ContratoDtoTest" time="0.212"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

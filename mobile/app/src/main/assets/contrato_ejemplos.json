@@ -1,0 +1,2829 @@
+{
+ "POST /auth/registro 201 registro_ok": {
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJiYXJiZXJodWItYXBpIiwic3ViIjoiMTIiLCJleHAiOjE3OTczMTA2MzUsImlhdCI6MTc5NzI4MTgzNSwicm9sIjoiQ0xJRU5URSJ9.XUvoTJ5YrO1PhDK49g_9seinLzCm8zX97yt6dEjzE58",
+  "tipo": "Bearer",
+  "expiraEn": 28800,
+  "usuario": {
+   "id": 12,
+   "nombre": "Carla",
+   "apellidos": "Molina",
+   "email": "carla.molina@mail.example",
+   "telefono": null,
+   "avatarUrl": null,
+   "rol": "CLIENTE",
+   "estado": "ACTIVA",
+   "barberiaId": null,
+   "fechaRegistro": "2026-12-14T21:57:15+01:00"
+  }
+ },
+ "POST /auth/registro 400 registro_validacion": {
+  "error": {
+   "codigo": "DATOS_NO_VALIDOS",
+   "mensaje": "Revisa los datos del formulario",
+   "detalles": [
+    {
+     "campo": "email",
+     "mensaje": "debe ser una dirección de correo electrónico con formato correcto"
+    },
+    {
+     "campo": "password",
+     "mensaje": "Mínimo 8 caracteres, con letras y números"
+    },
+    {
+     "campo": "aceptaPrivacidad",
+     "mensaje": "Debes aceptar la política de privacidad"
+    },
+    {
+     "campo": "nombre",
+     "mensaje": "no debe estar vacío"
+    }
+   ]
+  }
+ },
+ "POST /auth/registro 409 registro_duplicado": {
+  "error": {
+   "codigo": "EMAIL_DUPLICADO",
+   "mensaje": "Ya existe una cuenta con ese email",
+   "detalles": []
+  }
+ },
+ "POST /auth/login 200 login_ok": {
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJiYXJiZXJodWItYXBpIiwic3ViIjoiMiIsImV4cCI6MTc5NzMxMDYzNSwiaWF0IjoxNzk3MjgxODM1LCJyb2wiOiJDTElFTlRFIn0.HaMUWneqORYo3ZPMEsU-vikqTQgQ72auz_OWEIjHae0",
+  "tipo": "Bearer",
+  "expiraEn": 28800,
+  "usuario": {
+   "id": 2,
+   "nombre": "Álex",
+   "apellidos": "Romero",
+   "email": "alex.romero@mail.example",
+   "telefono": "600 000 101",
+   "avatarUrl": null,
+   "rol": "CLIENTE",
+   "estado": "ACTIVA",
+   "barberiaId": null,
+   "fechaRegistro": "2026-09-02T18:20:00+02:00"
+  }
+ },
+ "POST /auth/login 200 login_recepcion": {
+  "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJiYXJiZXJodWItYXBpIiwic3ViIjoiMSIsImJhcmJlcmlhSWQiOjEsImV4cCI6MTc5NzMxMDYzNSwiaWF0IjoxNzk3MjgxODM1LCJyb2wiOiJSRUNFUENJT04ifQ.evLBCI04g4m0tSpaJ2mzLWs-kHnCyHyg8lXO9YHEJPI",
+  "tipo": "Bearer",
+  "expiraEn": 28800,
+  "usuario": {
+   "id": 1,
+   "nombre": "Laura",
+   "apellidos": "Gómez",
+   "email": "laura.gomez@navajastudio.example",
+   "telefono": "930 000 112",
+   "avatarUrl": null,
+   "rol": "RECEPCION",
+   "estado": "ACTIVA",
+   "barberiaId": 1,
+   "fechaRegistro": "2026-09-01T09:30:00+02:00"
+  }
+ },
+ "POST /auth/login 401 login_incorrecto": {
+  "error": {
+   "codigo": "CREDENCIALES_INCORRECTAS",
+   "mensaje": "Email o contraseña incorrectos",
+   "detalles": []
+  }
+ },
+ "POST /auth/login 403 login_bloqueada": {
+  "error": {
+   "codigo": "CUENTA_BLOQUEADA",
+   "mensaje": "Tu cuenta está bloqueada. Contacta con la barbería.",
+   "detalles": []
+  }
+ },
+ "GET /usuarios/me 200 yo": {
+  "id": 2,
+  "nombre": "Álex",
+  "apellidos": "Romero",
+  "email": "alex.romero@mail.example",
+  "telefono": "600 000 101",
+  "avatarUrl": null,
+  "rol": "CLIENTE",
+  "estado": "ACTIVA",
+  "barberiaId": null,
+  "fechaRegistro": "2026-09-02T18:20:00+02:00"
+ },
+ "PATCH /usuarios/me 200 perfil_ok": {
+  "id": 2,
+  "nombre": "Álex",
+  "apellidos": "Romero",
+  "email": "alex.romero@mail.example",
+  "telefono": "600 000 101",
+  "avatarUrl": null,
+  "rol": "CLIENTE",
+  "estado": "ACTIVA",
+  "barberiaId": null,
+  "fechaRegistro": "2026-09-02T18:20:00+02:00"
+ },
+ "PATCH /usuarios/me 400 perfil_tel": {
+  "error": {
+   "codigo": "DATOS_NO_VALIDOS",
+   "mensaje": "Revisa los datos del formulario",
+   "detalles": [
+    {
+     "campo": "telefono",
+     "mensaje": "Teléfono no válido"
+    }
+   ]
+  }
+ },
+ "PUT /usuarios/me/password 400 password_actual": {
+  "error": {
+   "codigo": "DATOS_NO_VALIDOS",
+   "mensaje": "La contraseña actual no es correcta",
+   "detalles": [
+    {
+     "campo": "passwordActual",
+     "mensaje": "No coincide con tu contraseña actual"
+    }
+   ]
+  }
+ },
+ "GET /barberia 200 barberia": {
+  "id": 1,
+  "nombre": "Navaja Studio",
+  "descripcion": "Barbería urbana en Gràcia dedicada a cortes clásicos, fades y cuidado de la barba.",
+  "direccion": "C/ de Verdi 42, 08012 Barcelona",
+  "telefono": "930 000 111",
+  "email": "hola@navajastudio.example",
+  "intervaloMin": 30,
+  "horario": [
+   {
+    "dia": "LUNES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "MARTES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "MIERCOLES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "JUEVES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "VIERNES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "SABADO",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "14:00"
+   },
+   {
+    "dia": "DOMINGO",
+    "abierto": false,
+    "horaApertura": null,
+    "horaCierre": null
+   }
+  ]
+ },
+ "PUT /barberia/horario 200 horario_barberia_ok": {
+  "id": 1,
+  "nombre": "Navaja Studio",
+  "descripcion": "Barbería urbana en Gràcia dedicada a cortes clásicos, fades y cuidado de la barba.",
+  "direccion": "C/ de Verdi 42, 08012 Barcelona",
+  "telefono": "930 000 111",
+  "email": "hola@navajastudio.example",
+  "intervaloMin": 30,
+  "horario": [
+   {
+    "dia": "LUNES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "MARTES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "MIERCOLES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "JUEVES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "VIERNES",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "20:00"
+   },
+   {
+    "dia": "SABADO",
+    "abierto": true,
+    "horaApertura": "10:00",
+    "horaCierre": "14:00"
+   },
+   {
+    "dia": "DOMINGO",
+    "abierto": false,
+    "horaApertura": null,
+    "horaCierre": null
+   }
+  ]
+ },
+ "GET /barberia/dias-especiales 200 dias_especiales": [
+  {
+   "id": 1,
+   "fecha": "2026-12-08",
+   "cerrado": true,
+   "horaApertura": null,
+   "horaCierre": null,
+   "descripcion": "Inmaculada Concepción"
+  },
+  {
+   "id": 2,
+   "fecha": "2026-12-24",
+   "cerrado": false,
+   "horaApertura": "10:00",
+   "horaCierre": "14:00",
+   "descripcion": "Nochebuena: solo mañana"
+  },
+  {
+   "id": 3,
+   "fecha": "2026-12-25",
+   "cerrado": true,
+   "horaApertura": null,
+   "horaCierre": null,
+   "descripcion": "Navidad"
+  },
+  {
+   "id": 4,
+   "fecha": "2026-12-26",
+   "cerrado": true,
+   "horaApertura": null,
+   "horaCierre": null,
+   "descripcion": "Sant Esteve"
+  },
+  {
+   "id": 5,
+   "fecha": "2026-12-31",
+   "cerrado": false,
+   "horaApertura": "10:00",
+   "horaCierre": "14:00",
+   "descripcion": "Nochevieja: solo mañana"
+  },
+  {
+   "id": 6,
+   "fecha": "2027-01-01",
+   "cerrado": true,
+   "horaApertura": null,
+   "horaCierre": null,
+   "descripcion": "Año Nuevo"
+  },
+  {
+   "id": 7,
+   "fecha": "2027-01-06",
+   "cerrado": true,
+   "horaApertura": null,
+   "horaCierre": null,
+   "descripcion": "Reyes"
+  }
+ ],
+ "POST /barberia/dias-especiales 201 dia_especial_creado": {
+  "id": 8,
+  "fecha": "2027-03-19",
+  "cerrado": true,
+  "horaApertura": null,
+  "horaCierre": null,
+  "descripcion": "Sant Josep"
+ },
+ "POST /barberia/dias-especiales 409 dia_especial_conflicto": {
+  "error": {
+   "codigo": "CONFLICTO_RESERVAS",
+   "mensaje": "Ese día hay reservas confirmadas (2 reserva(s) afectada(s)). Reasígnalas o cancélalas antes.",
+   "detalles": [
+    {
+     "campo": "BH-2612-0143",
+     "mensaje": "03/12/2026 18:00–18:30 · Álex Romero · Carlos Navarro"
+    },
+    {
+     "campo": "BH-2612-0144",
+     "mensaje": "03/12/2026 18:30–19:30 · Jordi Puig · Carlos Navarro"
+    }
+   ]
+  }
+ },
+ "GET /servicios 200 servicios": [
+  {
+   "id": 1,
+   "nombre": "Corte clásico",
+   "descripcion": "Corte a tijera y máquina con lavado y peinado.",
+   "precio": 15.0,
+   "duracionMin": 30,
+   "activo": true
+  },
+  {
+   "id": 2,
+   "nombre": "Fade",
+   "descripcion": "Degradado a máquina con acabado a tijera.",
+   "precio": 18.0,
+   "duracionMin": 45,
+   "activo": true
+  },
+  {
+   "id": 3,
+   "nombre": "Corte + barba",
+   "descripcion": "Corte completo y barba con toalla caliente.",
+   "precio": 25.0,
+   "duracionMin": 60,
+   "activo": true
+  },
+  {
+   "id": 4,
+   "nombre": "Arreglo de barba",
+   "descripcion": "Perfilado y recorte con navaja.",
+   "precio": 10.0,
+   "duracionMin": 20,
+   "activo": true
+  },
+  {
+   "id": 5,
+   "nombre": "Lavado + peinado",
+   "descripcion": "Lavado, masaje capilar y peinado.",
+   "precio": 8.0,
+   "duracionMin": 20,
+   "activo": true
+  },
+  {
+   "id": 6,
+   "nombre": "Corte infantil",
+   "descripcion": "Para menores de 12 años.",
+   "precio": 12.0,
+   "duracionMin": 30,
+   "activo": true
+  }
+ ],
+ "GET /servicios 200 servicios_todos": [
+  {
+   "id": 1,
+   "nombre": "Corte clásico",
+   "descripcion": "Corte a tijera y máquina con lavado y peinado.",
+   "precio": 15.0,
+   "duracionMin": 30,
+   "activo": true
+  },
+  {
+   "id": 2,
+   "nombre": "Fade",
+   "descripcion": "Degradado a máquina con acabado a tijera.",
+   "precio": 18.0,
+   "duracionMin": 45,
+   "activo": true
+  },
+  {
+   "id": 3,
+   "nombre": "Corte + barba",
+   "descripcion": "Corte completo y barba con toalla caliente.",
+   "precio": 25.0,
+   "duracionMin": 60,
+   "activo": true
+  },
+  {
+   "id": 4,
+   "nombre": "Arreglo de barba",
+   "descripcion": "Perfilado y recorte con navaja.",
+   "precio": 10.0,
+   "duracionMin": 20,
+   "activo": true
+  },
+  {
+   "id": 5,
+   "nombre": "Lavado + peinado",
+   "descripcion": "Lavado, masaje capilar y peinado.",
+   "precio": 8.0,
+   "duracionMin": 20,
+   "activo": true
+  },
+  {
+   "id": 6,
+   "nombre": "Corte infantil",
+   "descripcion": "Para menores de 12 años.",
+   "precio": 12.0,
+   "duracionMin": 30,
+   "activo": true
+  },
+  {
+   "id": 7,
+   "nombre": "Afeitado tradicional",
+   "descripcion": "Afeitado completo con navaja y toalla caliente.",
+   "precio": 14.0,
+   "duracionMin": 30,
+   "activo": false
+  }
+ ],
+ "GET /servicios 403 servicios_inactivos_cliente": {
+  "error": {
+   "codigo": "SIN_PERMISO",
+   "mensaje": "Solo recepción puede ver los servicios desactivados",
+   "detalles": []
+  }
+ },
+ "POST /servicios 201 servicio_creado": {
+  "id": 8,
+  "nombre": "Tinte de barba",
+  "descripcion": "Coloración de la barba con tinte semipermanente.",
+  "precio": 12.0,
+  "duracionMin": 30,
+  "activo": true
+ },
+ "POST /servicios 400 servicio_validacion": {
+  "error": {
+   "codigo": "DATOS_NO_VALIDOS",
+   "mensaje": "Revisa los datos del formulario",
+   "detalles": [
+    {
+     "campo": "nombre",
+     "mensaje": "no debe estar vacío"
+    },
+    {
+     "campo": "precio",
+     "mensaje": "debe ser mayor que o igual a 0.00"
+    },
+    {
+     "campo": "duracionMin",
+     "mensaje": "debe ser mayor que o igual a 5"
+    }
+   ]
+  }
+ },
+ "POST /servicios 403 servicio_sin_permiso": {
+  "error": {
+   "codigo": "SIN_PERMISO",
+   "mensaje": "No tienes permiso para esta operación",
+   "detalles": []
+  }
+ },
+ "POST /servicios 409 servicio_duplicado": {
+  "error": {
+   "codigo": "SERVICIO_DUPLICADO",
+   "mensaje": "Ya existe un servicio con ese nombre",
+   "detalles": []
+  }
+ },
+ "GET /servicios/{id} 200 servicio": {
+  "id": 2,
+  "nombre": "Fade",
+  "descripcion": "Degradado a máquina con acabado a tijera.",
+  "precio": 18.0,
+  "duracionMin": 45,
+  "activo": true
+ },
+ "GET /servicios/{id} 404 servicio_no_existe": {
+  "error": {
+   "codigo": "SERVICIO_NO_ENCONTRADO",
+   "mensaje": "El servicio no existe",
+   "detalles": []
+  }
+ },
+ "PUT /servicios/{id} 200 servicio_modificado": {
+  "id": 2,
+  "nombre": "Fade",
+  "descripcion": "Degradado a máquina con acabado a tijera.",
+  "precio": 19.0,
+  "duracionMin": 45,
+  "activo": true
+ },
+ "PATCH /servicios/{id}/estado 200 servicio_desactivado": {
+  "id": 7,
+  "nombre": "Afeitado tradicional",
+  "descripcion": "Afeitado completo con navaja y toalla caliente.",
+  "precio": 14.0,
+  "duracionMin": 30,
+  "activo": false
+ },
+ "GET /barberos 200 barberos": [
+  {
+   "id": 1,
+   "nombre": "Carlos",
+   "apellidos": "Navarro",
+   "nombreCompleto": "Carlos Navarro",
+   "fotoUrl": null,
+   "especialidad": "Fades y degradados",
+   "activo": true
+  },
+  {
+   "id": 2,
+   "nombre": "Rubén",
+   "apellidos": "Ortega",
+   "nombreCompleto": "Rubén Ortega",
+   "fotoUrl": null,
+   "especialidad": "Barba y afeitado clásico",
+   "activo": true
+  },
+  {
+   "id": 3,
+   "nombre": "Mateo",
+   "apellidos": "Ríos",
+   "nombreCompleto": "Mateo Ríos",
+   "fotoUrl": null,
+   "especialidad": "Cortes clásicos e infantiles",
+   "activo": true
+  }
+ ],
+ "GET /barberos 200 barberos_todos": [
+  {
+   "id": 1,
+   "nombre": "Carlos",
+   "apellidos": "Navarro",
+   "nombreCompleto": "Carlos Navarro",
+   "fotoUrl": null,
+   "especialidad": "Fades y degradados",
+   "activo": true
+  },
+  {
+   "id": 2,
+   "nombre": "Rubén",
+   "apellidos": "Ortega",
+   "nombreCompleto": "Rubén Ortega",
+   "fotoUrl": null,
+   "especialidad": "Barba y afeitado clásico",
+   "activo": true
+  },
+  {
+   "id": 3,
+   "nombre": "Mateo",
+   "apellidos": "Ríos",
+   "nombreCompleto": "Mateo Ríos",
+   "fotoUrl": null,
+   "especialidad": "Cortes clásicos e infantiles",
+   "activo": true
+  },
+  {
+   "id": 4,
+   "nombre": "Sergi",
+   "apellidos": "Mas",
+   "nombreCompleto": "Sergi Mas",
+   "fotoUrl": null,
+   "especialidad": "Color y diseño",
+   "activo": false
+  }
+ ],
+ "POST /barberos 201 barbero_creado": {
+  "id": 5,
+  "nombre": "Aitor",
+  "apellidos": "Gil",
+  "nombreCompleto": "Aitor Gil",
+  "fotoUrl": null,
+  "especialidad": "Diseños y líneas",
+  "activo": true
+ },
+ "GET /barberos/{id} 200 barbero": {
+  "id": 1,
+  "nombre": "Carlos",
+  "apellidos": "Navarro",
+  "nombreCompleto": "Carlos Navarro",
+  "fotoUrl": null,
+  "especialidad": "Fades y degradados",
+  "activo": true
+ },
+ "GET /barberos/{id} 404 barbero_no_existe": {
+  "error": {
+   "codigo": "BARBERO_NO_ENCONTRADO",
+   "mensaje": "El barbero no existe",
+   "detalles": []
+  }
+ },
+ "PUT /barberos/{id} 200 barbero_modificado": {
+  "id": 3,
+  "nombre": "Mateo",
+  "apellidos": "Ríos",
+  "nombreCompleto": "Mateo Ríos",
+  "fotoUrl": null,
+  "especialidad": "Cortes clásicos, infantiles y a tijera",
+  "activo": true
+ },
+ "PATCH /barberos/{id}/estado 200 barbero_activado": {
+  "id": 4,
+  "nombre": "Sergi",
+  "apellidos": "Mas",
+  "nombreCompleto": "Sergi Mas",
+  "fotoUrl": null,
+  "especialidad": "Color y diseño",
+  "activo": true
+ },
+ "PATCH /barberos/{id}/estado 200 barbero_desactivado": {
+  "id": 4,
+  "nombre": "Sergi",
+  "apellidos": "Mas",
+  "nombreCompleto": "Sergi Mas",
+  "fotoUrl": null,
+  "especialidad": "Color y diseño",
+  "activo": false
+ },
+ "PATCH /barberos/{id}/estado 409 barbero_desactivar_conflicto": {
+  "error": {
+   "codigo": "CONFLICTO_RESERVAS",
+   "mensaje": "El barbero tiene reservas confirmadas pendientes (1 reserva(s) afectada(s)). Reasígnalas o cancélalas antes.",
+   "detalles": [
+    {
+     "campo": "BH-2611-0149",
+     "mensaje": "12/11/2026 16:00–16:30 · Sergio Lara · Mateo Ríos"
+    }
+   ]
+  }
+ },
+ "GET /barberos/{id}/horario 200 jornada": {
+  "barberoId": 3,
+  "dias": [
+   {
+    "dia": "LUNES",
+    "trabaja": true,
+    "horaInicio": "14:00",
+    "horaFin": "20:00"
+   },
+   {
+    "dia": "MARTES",
+    "trabaja": true,
+    "horaInicio": "14:00",
+    "horaFin": "20:00"
+   },
+   {
+    "dia": "MIERCOLES",
+    "trabaja": true,
+    "horaInicio": "14:00",
+    "horaFin": "20:00"
+   },
+   {
+    "dia": "JUEVES",
+    "trabaja": true,
+    "horaInicio": "14:00",
+    "horaFin": "20:00"
+   },
+   {
+    "dia": "VIERNES",
+    "trabaja": true,
+    "horaInicio": "14:00",
+    "horaFin": "20:00"
+   },
+   {
+    "dia": "SABADO",
+    "trabaja": true,
+    "horaInicio": "10:00",
+    "horaFin": "14:00"
+   },
+   {
+    "dia": "DOMINGO",
+    "trabaja": false,
+    "horaInicio": null,
+    "horaFin": null
+   }
+  ]
+ },
+ "PUT /barberos/{id}/horario 200 jornada_modificada": {
+  "barberoId": 5,
+  "dias": [
+   {
+    "dia": "LUNES",
+    "trabaja": true,
+    "horaInicio": "10:00",
+    "horaFin": "16:00"
+   },
+   {
+    "dia": "MARTES",
+    "trabaja": false,
+    "horaInicio": null,
+    "horaFin": null
+   },
+   {
+    "dia": "MIERCOLES",
+    "trabaja": true,
+    "horaInicio": "10:00",
+    "horaFin": "16:00"
+   },
+   {
+    "dia": "JUEVES",
+    "trabaja": false,
+    "horaInicio": null,
+    "horaFin": null
+   },
+   {
+    "dia": "VIERNES",
+    "trabaja": true,
+    "horaInicio": "10:00",
+    "horaFin": "16:00"
+   },
+   {
+    "dia": "SABADO",
+    "trabaja": false,
+    "horaInicio": null,
+    "horaFin": null
+   },
+   {
+    "dia": "DOMINGO",
+    "trabaja": false,
+    "horaInicio": null,
+    "horaFin": null
+   }
+  ]
+ },
+ "GET /barberos/{id}/ausencias 200 ausencias": [
+  {
+   "id": 1,
+   "barberoId": 2,
+   "fechaInicio": "2026-12-28",
+   "fechaFin": "2027-01-03",
+   "motivo": "Vacaciones de Navidad"
+  }
+ ],
+ "POST /barberos/{id}/ausencias 201 ausencia_creada": {
+  "id": 2,
+  "barberoId": 1,
+  "fechaInicio": "2027-02-15",
+  "fechaFin": "2027-02-19",
+  "motivo": "Formación"
+ },
+ "POST /barberos/{id}/ausencias 409 ausencia_conflicto": {
+  "error": {
+   "codigo": "CONFLICTO_RESERVAS",
+   "mensaje": "El barbero tiene reservas en esas fechas (2 reserva(s) afectada(s)). Reasígnalas o cancélalas antes.",
+   "detalles": [
+    {
+     "campo": "BH-2612-0143",
+     "mensaje": "03/12/2026 18:00–18:30 · Álex Romero · Carlos Navarro"
+    },
+    {
+     "campo": "BH-2612-0144",
+     "mensaje": "03/12/2026 18:30–19:30 · Jordi Puig · Carlos Navarro"
+    }
+   ]
+  }
+ },
+ "GET /disponibilidad/barberos 200 disp_barberos": {
+  "servicioId": 2,
+  "fecha": "2026-11-12",
+  "barberos": [
+   {
+    "barbero": {
+     "id": 1,
+     "nombre": "Carlos",
+     "apellidos": "Navarro",
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null,
+     "especialidad": "Fades y degradados",
+     "activo": true
+    },
+    "trabaja": true,
+    "motivo": null,
+    "franjasLibres": 0,
+    "primeraLibre": null
+   },
+   {
+    "barbero": {
+     "id": 2,
+     "nombre": "Rubén",
+     "apellidos": "Ortega",
+     "nombreCompleto": "Rubén Ortega",
+     "fotoUrl": null,
+     "especialidad": "Barba y afeitado clásico",
+     "activo": true
+    },
+    "trabaja": true,
+    "motivo": null,
+    "franjasLibres": 5,
+    "primeraLibre": "15:30"
+   },
+   {
+    "barbero": {
+     "id": 3,
+     "nombre": "Mateo",
+     "apellidos": "Ríos",
+     "nombreCompleto": "Mateo Ríos",
+     "fotoUrl": null,
+     "especialidad": "Cortes clásicos, infantiles y a tijera",
+     "activo": true
+    },
+    "trabaja": true,
+    "motivo": null,
+    "franjasLibres": 6,
+    "primeraLibre": "16:30"
+   },
+   {
+    "barbero": {
+     "id": 5,
+     "nombre": "Aitor",
+     "apellidos": "Gil",
+     "nombreCompleto": "Aitor Gil",
+     "fotoUrl": null,
+     "especialidad": "Diseños y líneas",
+     "activo": true
+    },
+    "trabaja": false,
+    "motivo": "NO_TRABAJA",
+    "franjasLibres": 0,
+    "primeraLibre": null
+   }
+  ]
+ },
+ "GET /disponibilidad 200 disp_carlos": {
+  "servicioId": 2,
+  "servicio": "Fade",
+  "duracionMin": 45,
+  "barberoId": 1,
+  "barbero": "Carlos Navarro",
+  "fecha": "2026-11-12",
+  "abierto": true,
+  "trabaja": true,
+  "motivo": null,
+  "horaApertura": "10:00",
+  "horaCierre": "20:00",
+  "horaInicio": "10:00",
+  "horaFin": "20:00",
+  "intervaloMin": 30,
+  "franjas": [
+   {
+    "horaInicio": "10:00",
+    "horaFin": "10:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "10:30",
+    "horaFin": "11:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "11:00",
+    "horaFin": "11:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "11:30",
+    "horaFin": "12:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "12:00",
+    "horaFin": "12:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "12:30",
+    "horaFin": "13:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "13:00",
+    "horaFin": "13:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "13:30",
+    "horaFin": "14:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "14:00",
+    "horaFin": "14:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "14:30",
+    "horaFin": "15:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "15:00",
+    "horaFin": "15:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "15:30",
+    "horaFin": "16:15",
+    "estado": "NO_CABE"
+   },
+   {
+    "horaInicio": "16:00",
+    "horaFin": "16:45",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "16:30",
+    "horaFin": "17:15",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "17:00",
+    "horaFin": "17:45",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "17:30",
+    "horaFin": "18:15",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "18:00",
+    "horaFin": "18:45",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "18:30",
+    "horaFin": "19:15",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "19:00",
+    "horaFin": "19:45",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "19:30",
+    "horaFin": "20:15",
+    "estado": "NO_CABE"
+   }
+  ]
+ },
+ "GET /disponibilidad 200 disp_ruben": {
+  "servicioId": 2,
+  "servicio": "Fade",
+  "duracionMin": 45,
+  "barberoId": 2,
+  "barbero": "Rubén Ortega",
+  "fecha": "2026-11-12",
+  "abierto": true,
+  "trabaja": true,
+  "motivo": null,
+  "horaApertura": "10:00",
+  "horaCierre": "20:00",
+  "horaInicio": "10:00",
+  "horaFin": "20:00",
+  "intervaloMin": 30,
+  "franjas": [
+   {
+    "horaInicio": "10:00",
+    "horaFin": "10:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "10:30",
+    "horaFin": "11:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "11:00",
+    "horaFin": "11:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "11:30",
+    "horaFin": "12:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "12:00",
+    "horaFin": "12:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "12:30",
+    "horaFin": "13:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "13:00",
+    "horaFin": "13:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "13:30",
+    "horaFin": "14:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "14:00",
+    "horaFin": "14:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "14:30",
+    "horaFin": "15:15",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "15:00",
+    "horaFin": "15:45",
+    "estado": "PASADA"
+   },
+   {
+    "horaInicio": "15:30",
+    "horaFin": "16:15",
+    "estado": "LIBRE"
+   },
+   {
+    "horaInicio": "16:00",
+    "horaFin": "16:45",
+    "estado": "LIBRE"
+   },
+   {
+    "horaInicio": "16:30",
+    "horaFin": "17:15",
+    "estado": "NO_CABE"
+   },
+   {
+    "horaInicio": "17:00",
+    "horaFin": "17:45",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "17:30",
+    "horaFin": "18:15",
+    "estado": "OCUPADA"
+   },
+   {
+    "horaInicio": "18:00",
+    "horaFin": "18:45",
+    "estado": "LIBRE"
+   },
+   {
+    "horaInicio": "18:30",
+    "horaFin": "19:15",
+    "estado": "LIBRE"
+   },
+   {
+    "horaInicio": "19:00",
+    "horaFin": "19:45",
+    "estado": "LIBRE"
+   },
+   {
+    "horaInicio": "19:30",
+    "horaFin": "20:15",
+    "estado": "NO_CABE"
+   }
+  ]
+ },
+ "GET /disponibilidad 200 disp_domingo": {
+  "servicioId": 2,
+  "servicio": "Fade",
+  "duracionMin": 45,
+  "barberoId": 1,
+  "barbero": "Carlos Navarro",
+  "fecha": "2026-11-15",
+  "abierto": false,
+  "trabaja": false,
+  "motivo": "CERRADO",
+  "horaApertura": null,
+  "horaCierre": null,
+  "horaInicio": null,
+  "horaFin": null,
+  "intervaloMin": 30,
+  "franjas": []
+ },
+ "GET /disponibilidad 400 disp_inactivo": {
+  "error": {
+   "codigo": "BARBERO_INACTIVO",
+   "mensaje": "El barbero no admite reservas",
+   "detalles": []
+  }
+ },
+ "POST /reservas 201 reserva_creada_app": {
+  "id": 157,
+  "codigo": "BH-2611-0157",
+  "fecha": "2026-11-12",
+  "horaInicio": "15:30",
+  "horaFin": "16:15",
+  "estado": "CONFIRMADA",
+  "origen": "APP",
+  "precio": 19.0,
+  "observaciones": null,
+  "servicio": {
+   "id": 2,
+   "nombre": "Fade",
+   "duracionMin": 45
+  },
+  "barbero": {
+   "id": 2,
+   "nombreCompleto": "Rubén Ortega",
+   "fotoUrl": null
+  },
+  "cliente": {
+   "id": 6,
+   "nombreCompleto": "Jordi Puig",
+   "email": "jordi.puig@mail.example",
+   "telefono": "600 000 105"
+  },
+  "creadaPor": {
+   "id": 6,
+   "nombreCompleto": "Jordi Puig",
+   "rol": "CLIENTE"
+  },
+  "fechaCreacion": "2026-11-12T15:10:00+01:00",
+  "fechaCancelacion": null
+ },
+ "POST /reservas 201 reserva_creada_recepcion": {
+  "id": 158,
+  "codigo": "BH-2611-0158",
+  "fecha": "2026-11-12",
+  "horaInicio": "17:00",
+  "horaFin": "17:30",
+  "estado": "CONFIRMADA",
+  "origen": "TELEFONO",
+  "precio": 15.0,
+  "observaciones": "Avisar si se retrasa el anterior",
+  "servicio": {
+   "id": 1,
+   "nombre": "Corte clásico",
+   "duracionMin": 30
+  },
+  "barbero": {
+   "id": 3,
+   "nombreCompleto": "Mateo Ríos",
+   "fotoUrl": null
+  },
+  "cliente": {
+   "id": 5,
+   "nombreCompleto": "Hugo Martín",
+   "email": null,
+   "telefono": "600 000 104"
+  },
+  "creadaPor": {
+   "id": 1,
+   "nombreCompleto": "Laura Gómez",
+   "rol": "RECEPCION"
+  },
+  "fechaCreacion": "2026-11-12T15:10:00+01:00",
+  "fechaCancelacion": null
+ },
+ "POST /reservas 400 reserva_fuera_horario": {
+  "error": {
+   "codigo": "FUERA_DE_HORARIO",
+   "mensaje": "El servicio no cabe dentro de la jornada del barbero",
+   "detalles": []
+  }
+ },
+ "POST /reservas 400 reserva_inactivo": {
+  "error": {
+   "codigo": "BARBERO_INACTIVO",
+   "mensaje": "El barbero no admite reservas",
+   "detalles": []
+  }
+ },
+ "POST /reservas 400 reserva_origen": {
+  "error": {
+   "codigo": "DATOS_NO_VALIDOS",
+   "mensaje": "Indica el cliente y el origen (TELEFONO o PRESENCIAL)",
+   "detalles": [
+    {
+     "campo": "clienteId",
+     "mensaje": "Obligatorio"
+    }
+   ]
+  }
+ },
+ "POST /reservas 409 reserva_ocupada": {
+  "error": {
+   "codigo": "FRANJA_OCUPADA",
+   "mensaje": "El barbero ya tiene una reserva en esa franja",
+   "detalles": [
+    {
+     "campo": "horaInicio",
+     "mensaje": "Ocupada de 17:00 a 17:45 (12/11, Carlos Navarro)"
+    }
+   ]
+  }
+ },
+ "POST /reservas 409 reserva_cliente_ocupado": {
+  "error": {
+   "codigo": "CLIENTE_OCUPADO",
+   "mensaje": "El cliente ya tiene otra reserva a esa hora",
+   "detalles": []
+  }
+ },
+ "GET /reservas 200 reservas_dia": {
+  "total": 3,
+  "limite": 50,
+  "desplazamiento": 0,
+  "reservas": [
+   {
+    "id": 147,
+    "codigo": "BH-2611-0147",
+    "fecha": "2026-11-12",
+    "horaInicio": "11:00",
+    "horaFin": "11:20",
+    "estado": "REALIZADA",
+    "origen": "APP",
+    "precio": 10.0,
+    "observaciones": null,
+    "servicio": {
+     "id": 4,
+     "nombre": "Arreglo de barba",
+     "duracionMin": 20
+    },
+    "barbero": {
+     "id": 2,
+     "nombreCompleto": "Rubén Ortega",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 10,
+     "nombreCompleto": "Laia Serra",
+     "email": "laia.serra@mail.example",
+     "telefono": "600 000 108"
+    },
+    "creadaPor": {
+     "id": 10,
+     "nombreCompleto": "Laia Serra",
+     "rol": "CLIENTE"
+    },
+    "fechaCreacion": "2026-11-10T09:00:00+01:00",
+    "fechaCancelacion": null
+   },
+   {
+    "id": 157,
+    "codigo": "BH-2611-0157",
+    "fecha": "2026-11-12",
+    "horaInicio": "15:30",
+    "horaFin": "16:15",
+    "estado": "CONFIRMADA",
+    "origen": "APP",
+    "precio": 19.0,
+    "observaciones": null,
+    "servicio": {
+     "id": 2,
+     "nombre": "Fade",
+     "duracionMin": 45
+    },
+    "barbero": {
+     "id": 2,
+     "nombreCompleto": "Rubén Ortega",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 6,
+     "nombreCompleto": "Jordi Puig",
+     "email": "jordi.puig@mail.example",
+     "telefono": "600 000 105"
+    },
+    "creadaPor": {
+     "id": 6,
+     "nombreCompleto": "Jordi Puig",
+     "rol": "CLIENTE"
+    },
+    "fechaCreacion": "2026-11-12T15:10:00+01:00",
+    "fechaCancelacion": null
+   },
+   {
+    "id": 148,
+    "codigo": "BH-2611-0148",
+    "fecha": "2026-11-12",
+    "horaInicio": "17:00",
+    "horaFin": "18:00",
+    "estado": "CONFIRMADA",
+    "origen": "TELEFONO",
+    "precio": 25.0,
+    "observaciones": null,
+    "servicio": {
+     "id": 3,
+     "nombre": "Corte + barba",
+     "duracionMin": 60
+    },
+    "barbero": {
+     "id": 2,
+     "nombreCompleto": "Rubén Ortega",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 9,
+     "nombreCompleto": "Dani Ruiz",
+     "email": "dani.ruiz@mail.example",
+     "telefono": "600 000 107"
+    },
+    "creadaPor": {
+     "id": 1,
+     "nombreCompleto": "Laura Gómez",
+     "rol": "RECEPCION"
+    },
+    "fechaCreacion": "2026-11-11T18:30:00+01:00",
+    "fechaCancelacion": null
+   }
+  ]
+ },
+ "GET /reservas 200 reservas_busqueda": {
+  "total": 1,
+  "limite": 50,
+  "desplazamiento": 0,
+  "reservas": [
+   {
+    "id": 139,
+    "codigo": "BH-2611-0139",
+    "fecha": "2026-11-12",
+    "horaInicio": "18:00",
+    "horaFin": "19:00",
+    "estado": "CONFIRMADA",
+    "origen": "TELEFONO",
+    "precio": 25.0,
+    "observaciones": "Prefiere que le llamen si hay retraso.",
+    "servicio": {
+     "id": 3,
+     "nombre": "Corte + barba",
+     "duracionMin": 60
+    },
+    "barbero": {
+     "id": 1,
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 4,
+     "nombreCompleto": "Marta Vidal",
+     "email": null,
+     "telefono": "600 000 103"
+    },
+    "creadaPor": {
+     "id": 1,
+     "nombreCompleto": "Laura Gómez",
+     "rol": "RECEPCION"
+    },
+    "fechaCreacion": "2026-11-12T13:40:00+01:00",
+    "fechaCancelacion": null
+   }
+  ]
+ },
+ "GET /reservas/{id} 200 reserva_detalle": {
+  "id": 142,
+  "codigo": "BH-2611-0142",
+  "fecha": "2026-11-12",
+  "horaInicio": "17:00",
+  "horaFin": "17:45",
+  "estado": "CONFIRMADA",
+  "origen": "APP",
+  "precio": 18.0,
+  "observaciones": null,
+  "servicio": {
+   "id": 2,
+   "nombre": "Fade",
+   "duracionMin": 45
+  },
+  "barbero": {
+   "id": 1,
+   "nombreCompleto": "Carlos Navarro",
+   "fotoUrl": null
+  },
+  "cliente": {
+   "id": 2,
+   "nombreCompleto": "Álex Romero",
+   "email": "alex.romero@mail.example",
+   "telefono": "600 000 101"
+  },
+  "creadaPor": {
+   "id": 2,
+   "nombreCompleto": "Álex Romero",
+   "rol": "CLIENTE"
+  },
+  "fechaCreacion": "2026-11-12T15:12:00+01:00",
+  "fechaCancelacion": null
+ },
+ "GET /reservas/{id} 403 reserva_ajena": {
+  "error": {
+   "codigo": "SIN_PERMISO",
+   "mensaje": "No puedes ver esta reserva",
+   "detalles": []
+  }
+ },
+ "GET /reservas/{id} 404 reserva_no_existe": {
+  "error": {
+   "codigo": "RESERVA_NO_ENCONTRADA",
+   "mensaje": "La reserva no existe",
+   "detalles": []
+  }
+ },
+ "PATCH /reservas/{id} 200 reserva_observaciones": {
+  "id": 139,
+  "codigo": "BH-2611-0139",
+  "fecha": "2026-11-12",
+  "horaInicio": "18:00",
+  "horaFin": "19:00",
+  "estado": "CONFIRMADA",
+  "origen": "TELEFONO",
+  "precio": 25.0,
+  "observaciones": "Llamar al 600 000 103 si hay retraso",
+  "servicio": {
+   "id": 3,
+   "nombre": "Corte + barba",
+   "duracionMin": 60
+  },
+  "barbero": {
+   "id": 1,
+   "nombreCompleto": "Carlos Navarro",
+   "fotoUrl": null
+  },
+  "cliente": {
+   "id": 4,
+   "nombreCompleto": "Marta Vidal",
+   "email": null,
+   "telefono": "600 000 103"
+  },
+  "creadaPor": {
+   "id": 1,
+   "nombreCompleto": "Laura Gómez",
+   "rol": "RECEPCION"
+  },
+  "fechaCreacion": "2026-11-12T13:40:00+01:00",
+  "fechaCancelacion": null
+ },
+ "PATCH /reservas/{id} 409 reserva_no_empezada": {
+  "error": {
+   "codigo": "ESTADO_NO_VALIDO",
+   "mensaje": "La reserva todavía no ha empezado",
+   "detalles": []
+  }
+ },
+ "POST /reservas/{id}/cancelar 200 reserva_cancelada": {
+  "id": 143,
+  "codigo": "BH-2612-0143",
+  "fecha": "2026-12-03",
+  "horaInicio": "18:00",
+  "horaFin": "18:30",
+  "estado": "CANCELADA",
+  "origen": "APP",
+  "precio": 15.0,
+  "observaciones": null,
+  "servicio": {
+   "id": 1,
+   "nombre": "Corte clásico",
+   "duracionMin": 30
+  },
+  "barbero": {
+   "id": 1,
+   "nombreCompleto": "Carlos Navarro",
+   "fotoUrl": null
+  },
+  "cliente": {
+   "id": 2,
+   "nombreCompleto": "Álex Romero",
+   "email": "alex.romero@mail.example",
+   "telefono": "600 000 101"
+  },
+  "creadaPor": {
+   "id": 2,
+   "nombreCompleto": "Álex Romero",
+   "rol": "CLIENTE"
+  },
+  "fechaCreacion": "2026-11-20T10:00:00+01:00",
+  "fechaCancelacion": "2026-11-12T15:10:00+01:00"
+ },
+ "POST /reservas/{id}/cancelar 403 reserva_cancelar_ajena": {
+  "error": {
+   "codigo": "SIN_PERMISO",
+   "mensaje": "No puedes gestionar esta reserva",
+   "detalles": []
+  }
+ },
+ "POST /reservas/{id}/cancelar 409 reserva_cancelar_otra_vez": {
+  "error": {
+   "codigo": "ESTADO_NO_VALIDO",
+   "mensaje": "Solo se pueden cancelar reservas confirmadas",
+   "detalles": []
+  }
+ },
+ "POST /reservas/{id}/cancelar 409 reserva_cancelar_pasada": {
+  "error": {
+   "codigo": "ESTADO_NO_VALIDO",
+   "mensaje": "Solo se pueden cancelar reservas confirmadas",
+   "detalles": []
+  }
+ },
+ "PUT /reservas/{id}/reasignar 200 reserva_reasignada": {
+  "id": 139,
+  "codigo": "BH-2611-0139",
+  "fecha": "2026-11-12",
+  "horaInicio": "18:00",
+  "horaFin": "19:00",
+  "estado": "CONFIRMADA",
+  "origen": "TELEFONO",
+  "precio": 25.0,
+  "observaciones": "Llamar al 600 000 103 si hay retraso",
+  "servicio": {
+   "id": 3,
+   "nombre": "Corte + barba",
+   "duracionMin": 60
+  },
+  "barbero": {
+   "id": 2,
+   "nombreCompleto": "Rubén Ortega",
+   "fotoUrl": null
+  },
+  "cliente": {
+   "id": 4,
+   "nombreCompleto": "Marta Vidal",
+   "email": null,
+   "telefono": "600 000 103"
+  },
+  "creadaPor": {
+   "id": 1,
+   "nombreCompleto": "Laura Gómez",
+   "rol": "RECEPCION"
+  },
+  "fechaCreacion": "2026-11-12T13:40:00+01:00",
+  "fechaCancelacion": null
+ },
+ "PUT /reservas/{id}/reasignar 409 reserva_reasignar_ocupada": {
+  "error": {
+   "codigo": "FRANJA_OCUPADA",
+   "mensaje": "El barbero ya tiene una reserva en esa franja",
+   "detalles": [
+    {
+     "campo": "horaInicio",
+     "mensaje": "Ocupada de 17:00 a 18:00 (12/11, Rubén Ortega, Dani Ruiz, BH-2611-0148)"
+    }
+   ]
+  }
+ },
+ "GET /usuarios/me/reservas 200 mis_proximas": {
+  "total": 1,
+  "limite": 20,
+  "desplazamiento": 0,
+  "reservas": [
+   {
+    "id": 142,
+    "codigo": "BH-2611-0142",
+    "fecha": "2026-11-12",
+    "horaInicio": "17:00",
+    "horaFin": "17:45",
+    "estado": "CONFIRMADA",
+    "origen": "APP",
+    "precio": 18.0,
+    "observaciones": null,
+    "servicio": {
+     "id": 2,
+     "nombre": "Fade",
+     "duracionMin": 45
+    },
+    "barbero": {
+     "id": 1,
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "email": "alex.romero@mail.example",
+     "telefono": "600 000 101"
+    },
+    "creadaPor": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "rol": "CLIENTE"
+    },
+    "fechaCreacion": "2026-11-12T15:12:00+01:00",
+    "fechaCancelacion": null
+   }
+  ]
+ },
+ "GET /usuarios/me/reservas 200 mis_historial": {
+  "total": 4,
+  "limite": 20,
+  "desplazamiento": 0,
+  "reservas": [
+   {
+    "id": 143,
+    "codigo": "BH-2612-0143",
+    "fecha": "2026-12-03",
+    "horaInicio": "18:00",
+    "horaFin": "18:30",
+    "estado": "CANCELADA",
+    "origen": "APP",
+    "precio": 15.0,
+    "observaciones": null,
+    "servicio": {
+     "id": 1,
+     "nombre": "Corte clásico",
+     "duracionMin": 30
+    },
+    "barbero": {
+     "id": 1,
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "email": "alex.romero@mail.example",
+     "telefono": "600 000 101"
+    },
+    "creadaPor": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "rol": "CLIENTE"
+    },
+    "fechaCreacion": "2026-11-20T10:00:00+01:00",
+    "fechaCancelacion": "2026-11-12T15:10:00+01:00"
+   },
+   {
+    "id": 87,
+    "codigo": "BH-2610-0087",
+    "fecha": "2026-10-14",
+    "horaInicio": "18:00",
+    "horaFin": "19:00",
+    "estado": "REALIZADA",
+    "origen": "APP",
+    "precio": 25.0,
+    "observaciones": null,
+    "servicio": {
+     "id": 3,
+     "nombre": "Corte + barba",
+     "duracionMin": 60
+    },
+    "barbero": {
+     "id": 1,
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "email": "alex.romero@mail.example",
+     "telefono": "600 000 101"
+    },
+    "creadaPor": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "rol": "CLIENTE"
+    },
+    "fechaCreacion": "2026-10-10T20:41:00+02:00",
+    "fechaCancelacion": null
+   },
+   {
+    "id": 31,
+    "codigo": "BH-2609-0031",
+    "fecha": "2026-09-19",
+    "horaInicio": "11:00",
+    "horaFin": "11:20",
+    "estado": "REALIZADA",
+    "origen": "APP",
+    "precio": 10.0,
+    "observaciones": null,
+    "servicio": {
+     "id": 4,
+     "nombre": "Arreglo de barba",
+     "duracionMin": 20
+    },
+    "barbero": {
+     "id": 1,
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "email": "alex.romero@mail.example",
+     "telefono": "600 000 101"
+    },
+    "creadaPor": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "rol": "CLIENTE"
+    },
+    "fechaCreacion": "2026-09-16T09:12:00+02:00",
+    "fechaCancelacion": null
+   },
+   {
+    "id": 12,
+    "codigo": "BH-2609-0012",
+    "fecha": "2026-09-04",
+    "horaInicio": "17:30",
+    "horaFin": "18:00",
+    "estado": "REALIZADA",
+    "origen": "APP",
+    "precio": 15.0,
+    "observaciones": null,
+    "servicio": {
+     "id": 1,
+     "nombre": "Corte clásico",
+     "duracionMin": 30
+    },
+    "barbero": {
+     "id": 1,
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null
+    },
+    "cliente": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "email": "alex.romero@mail.example",
+     "telefono": "600 000 101"
+    },
+    "creadaPor": {
+     "id": 2,
+     "nombreCompleto": "Álex Romero",
+     "rol": "CLIENTE"
+    },
+    "fechaCreacion": "2026-09-02T18:30:00+02:00",
+    "fechaCancelacion": null
+   }
+  ]
+ },
+ "GET /usuarios/me/reservas 200 mis_vacia": {
+  "total": 0,
+  "limite": 20,
+  "desplazamiento": 0,
+  "reservas": []
+ },
+ "GET /agenda 200 agenda": {
+  "fecha": "2026-11-12",
+  "abierto": true,
+  "motivo": null,
+  "horaApertura": "10:00",
+  "horaCierre": "20:00",
+  "intervaloMin": 30,
+  "resumen": {
+   "total": 12,
+   "porAtender": 8,
+   "realizadas": 4,
+   "canceladas": 1
+  },
+  "barberos": [
+   {
+    "barbero": {
+     "id": 1,
+     "nombre": "Carlos",
+     "apellidos": "Navarro",
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null,
+     "especialidad": "Fades y degradados",
+     "activo": true
+    },
+    "trabaja": true,
+    "motivo": null,
+    "horaInicio": "10:00",
+    "horaFin": "20:00",
+    "franjas": [
+     {
+      "hora": "10:00",
+      "estado": "OCUPADA",
+      "reservaId": 104
+     },
+     {
+      "hora": "10:30",
+      "estado": "OCUPADA",
+      "reservaId": 109
+     },
+     {
+      "hora": "11:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "11:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "12:00",
+      "estado": "OCUPADA",
+      "reservaId": 120
+     },
+     {
+      "hora": "12:30",
+      "estado": "OCUPADA",
+      "reservaId": 120
+     },
+     {
+      "hora": "13:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "13:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "14:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "14:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "15:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "15:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "16:00",
+      "estado": "OCUPADA",
+      "reservaId": 128
+     },
+     {
+      "hora": "16:30",
+      "estado": "OCUPADA",
+      "reservaId": 128
+     },
+     {
+      "hora": "17:00",
+      "estado": "OCUPADA",
+      "reservaId": 142
+     },
+     {
+      "hora": "17:30",
+      "estado": "OCUPADA",
+      "reservaId": 142
+     },
+     {
+      "hora": "18:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "18:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "19:00",
+      "estado": "OCUPADA",
+      "reservaId": 131
+     },
+     {
+      "hora": "19:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     }
+    ],
+    "reservas": [
+     {
+      "id": 104,
+      "codigo": "BH-2611-0104",
+      "fecha": "2026-11-12",
+      "horaInicio": "10:00",
+      "horaFin": "10:30",
+      "estado": "REALIZADA",
+      "origen": "TELEFONO",
+      "precio": 15.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 1,
+       "nombre": "Corte clásico",
+       "duracionMin": 30
+      },
+      "barbero": {
+       "id": 1,
+       "nombreCompleto": "Carlos Navarro",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 6,
+       "nombreCompleto": "Jordi Puig",
+       "email": "jordi.puig@mail.example",
+       "telefono": "600 000 105"
+      },
+      "creadaPor": {
+       "id": 1,
+       "nombreCompleto": "Laura Gómez",
+       "rol": "RECEPCION"
+      },
+      "fechaCreacion": "2026-11-10T10:05:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 109,
+      "codigo": "BH-2611-0109",
+      "fecha": "2026-11-12",
+      "horaInicio": "10:30",
+      "horaFin": "10:50",
+      "estado": "REALIZADA",
+      "origen": "APP",
+      "precio": 10.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 4,
+       "nombre": "Arreglo de barba",
+       "duracionMin": 20
+      },
+      "barbero": {
+       "id": 1,
+       "nombreCompleto": "Carlos Navarro",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 7,
+       "nombreCompleto": "Sergio Lara",
+       "email": "sergio.lara@mail.example",
+       "telefono": null
+      },
+      "creadaPor": {
+       "id": 7,
+       "nombreCompleto": "Sergio Lara",
+       "rol": "CLIENTE"
+      },
+      "fechaCreacion": "2026-11-10T21:30:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 117,
+      "codigo": "BH-2611-0117",
+      "fecha": "2026-11-12",
+      "horaInicio": "11:00",
+      "horaFin": "11:30",
+      "estado": "CANCELADA",
+      "origen": "APP",
+      "precio": 15.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 1,
+       "nombre": "Corte clásico",
+       "duracionMin": 30
+      },
+      "barbero": {
+       "id": 1,
+       "nombreCompleto": "Carlos Navarro",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 9,
+       "nombreCompleto": "Dani Ruiz",
+       "email": "dani.ruiz@mail.example",
+       "telefono": "600 000 107"
+      },
+      "creadaPor": {
+       "id": 9,
+       "nombreCompleto": "Dani Ruiz",
+       "rol": "CLIENTE"
+      },
+      "fechaCreacion": "2026-11-11T08:20:00+01:00",
+      "fechaCancelacion": "2026-11-12T09:02:00+01:00"
+     },
+     {
+      "id": 120,
+      "codigo": "BH-2611-0120",
+      "fecha": "2026-11-12",
+      "horaInicio": "12:00",
+      "horaFin": "13:00",
+      "estado": "REALIZADA",
+      "origen": "PRESENCIAL",
+      "precio": 25.0,
+      "observaciones": "Cliente sin cuenta, ha venido al local.",
+      "servicio": {
+       "id": 3,
+       "nombre": "Corte + barba",
+       "duracionMin": 60
+      },
+      "barbero": {
+       "id": 1,
+       "nombreCompleto": "Carlos Navarro",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 8,
+       "nombreCompleto": "Pau Ferrer",
+       "email": null,
+       "telefono": "600 000 106"
+      },
+      "creadaPor": {
+       "id": 1,
+       "nombreCompleto": "Laura Gómez",
+       "rol": "RECEPCION"
+      },
+      "fechaCreacion": "2026-11-12T11:55:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 128,
+      "codigo": "BH-2611-0128",
+      "fecha": "2026-11-12",
+      "horaInicio": "16:00",
+      "horaFin": "16:45",
+      "estado": "CONFIRMADA",
+      "origen": "APP",
+      "precio": 18.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 2,
+       "nombre": "Fade",
+       "duracionMin": 45
+      },
+      "barbero": {
+       "id": 1,
+       "nombreCompleto": "Carlos Navarro",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 3,
+       "nombreCompleto": "Iván Soto",
+       "email": "ivan.soto@mail.example",
+       "telefono": "600 000 102"
+      },
+      "creadaPor": {
+       "id": 3,
+       "nombreCompleto": "Iván Soto",
+       "rol": "CLIENTE"
+      },
+      "fechaCreacion": "2026-11-11T19:10:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 142,
+      "codigo": "BH-2611-0142",
+      "fecha": "2026-11-12",
+      "horaInicio": "17:00",
+      "horaFin": "17:45",
+      "estado": "CONFIRMADA",
+      "origen": "APP",
+      "precio": 18.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 2,
+       "nombre": "Fade",
+       "duracionMin": 45
+      },
+      "barbero": {
+       "id": 1,
+       "nombreCompleto": "Carlos Navarro",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 2,
+       "nombreCompleto": "Álex Romero",
+       "email": "alex.romero@mail.example",
+       "telefono": "600 000 101"
+      },
+      "creadaPor": {
+       "id": 2,
+       "nombreCompleto": "Álex Romero",
+       "rol": "CLIENTE"
+      },
+      "fechaCreacion": "2026-11-12T15:12:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 131,
+      "codigo": "BH-2611-0131",
+      "fecha": "2026-11-12",
+      "horaInicio": "19:00",
+      "horaFin": "19:30",
+      "estado": "CONFIRMADA",
+      "origen": "PRESENCIAL",
+      "precio": 15.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 1,
+       "nombre": "Corte clásico",
+       "duracionMin": 30
+      },
+      "barbero": {
+       "id": 1,
+       "nombreCompleto": "Carlos Navarro",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 5,
+       "nombreCompleto": "Hugo Martín",
+       "email": null,
+       "telefono": "600 000 104"
+      },
+      "creadaPor": {
+       "id": 1,
+       "nombreCompleto": "Laura Gómez",
+       "rol": "RECEPCION"
+      },
+      "fechaCreacion": "2026-11-09T17:15:00+01:00",
+      "fechaCancelacion": null
+     }
+    ]
+   },
+   {
+    "barbero": {
+     "id": 2,
+     "nombre": "Rubén",
+     "apellidos": "Ortega",
+     "nombreCompleto": "Rubén Ortega",
+     "fotoUrl": null,
+     "especialidad": "Barba y afeitado clásico",
+     "activo": true
+    },
+    "trabaja": true,
+    "motivo": null,
+    "horaInicio": "10:00",
+    "horaFin": "20:00",
+    "franjas": [
+     {
+      "hora": "10:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "10:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "11:00",
+      "estado": "OCUPADA",
+      "reservaId": 147
+     },
+     {
+      "hora": "11:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "12:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "12:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "13:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "13:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "14:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "14:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "15:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "15:30",
+      "estado": "OCUPADA",
+      "reservaId": 157
+     },
+     {
+      "hora": "16:00",
+      "estado": "OCUPADA",
+      "reservaId": 157
+     },
+     {
+      "hora": "16:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "17:00",
+      "estado": "OCUPADA",
+      "reservaId": 148
+     },
+     {
+      "hora": "17:30",
+      "estado": "OCUPADA",
+      "reservaId": 148
+     },
+     {
+      "hora": "18:00",
+      "estado": "OCUPADA",
+      "reservaId": 139
+     },
+     {
+      "hora": "18:30",
+      "estado": "OCUPADA",
+      "reservaId": 139
+     },
+     {
+      "hora": "19:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "19:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     }
+    ],
+    "reservas": [
+     {
+      "id": 147,
+      "codigo": "BH-2611-0147",
+      "fecha": "2026-11-12",
+      "horaInicio": "11:00",
+      "horaFin": "11:20",
+      "estado": "REALIZADA",
+      "origen": "APP",
+      "precio": 10.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 4,
+       "nombre": "Arreglo de barba",
+       "duracionMin": 20
+      },
+      "barbero": {
+       "id": 2,
+       "nombreCompleto": "Rubén Ortega",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 10,
+       "nombreCompleto": "Laia Serra",
+       "email": "laia.serra@mail.example",
+       "telefono": "600 000 108"
+      },
+      "creadaPor": {
+       "id": 10,
+       "nombreCompleto": "Laia Serra",
+       "rol": "CLIENTE"
+      },
+      "fechaCreacion": "2026-11-10T09:00:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 157,
+      "codigo": "BH-2611-0157",
+      "fecha": "2026-11-12",
+      "horaInicio": "15:30",
+      "horaFin": "16:15",
+      "estado": "CONFIRMADA",
+      "origen": "APP",
+      "precio": 19.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 2,
+       "nombre": "Fade",
+       "duracionMin": 45
+      },
+      "barbero": {
+       "id": 2,
+       "nombreCompleto": "Rubén Ortega",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 6,
+       "nombreCompleto": "Jordi Puig",
+       "email": "jordi.puig@mail.example",
+       "telefono": "600 000 105"
+      },
+      "creadaPor": {
+       "id": 6,
+       "nombreCompleto": "Jordi Puig",
+       "rol": "CLIENTE"
+      },
+      "fechaCreacion": "2026-11-12T15:10:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 148,
+      "codigo": "BH-2611-0148",
+      "fecha": "2026-11-12",
+      "horaInicio": "17:00",
+      "horaFin": "18:00",
+      "estado": "CONFIRMADA",
+      "origen": "TELEFONO",
+      "precio": 25.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 3,
+       "nombre": "Corte + barba",
+       "duracionMin": 60
+      },
+      "barbero": {
+       "id": 2,
+       "nombreCompleto": "Rubén Ortega",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 9,
+       "nombreCompleto": "Dani Ruiz",
+       "email": "dani.ruiz@mail.example",
+       "telefono": "600 000 107"
+      },
+      "creadaPor": {
+       "id": 1,
+       "nombreCompleto": "Laura Gómez",
+       "rol": "RECEPCION"
+      },
+      "fechaCreacion": "2026-11-11T18:30:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 139,
+      "codigo": "BH-2611-0139",
+      "fecha": "2026-11-12",
+      "horaInicio": "18:00",
+      "horaFin": "19:00",
+      "estado": "CONFIRMADA",
+      "origen": "TELEFONO",
+      "precio": 25.0,
+      "observaciones": "Llamar al 600 000 103 si hay retraso",
+      "servicio": {
+       "id": 3,
+       "nombre": "Corte + barba",
+       "duracionMin": 60
+      },
+      "barbero": {
+       "id": 2,
+       "nombreCompleto": "Rubén Ortega",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 4,
+       "nombreCompleto": "Marta Vidal",
+       "email": null,
+       "telefono": "600 000 103"
+      },
+      "creadaPor": {
+       "id": 1,
+       "nombreCompleto": "Laura Gómez",
+       "rol": "RECEPCION"
+      },
+      "fechaCreacion": "2026-11-12T13:40:00+01:00",
+      "fechaCancelacion": null
+     }
+    ]
+   },
+   {
+    "barbero": {
+     "id": 3,
+     "nombre": "Mateo",
+     "apellidos": "Ríos",
+     "nombreCompleto": "Mateo Ríos",
+     "fotoUrl": null,
+     "especialidad": "Cortes clásicos, infantiles y a tijera",
+     "activo": true
+    },
+    "trabaja": true,
+    "motivo": null,
+    "horaInicio": "14:00",
+    "horaFin": "20:00",
+    "franjas": [
+     {
+      "hora": "10:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "10:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "11:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "11:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "12:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "12:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "13:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "13:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "14:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "14:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "15:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "15:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "16:00",
+      "estado": "OCUPADA",
+      "reservaId": 149
+     },
+     {
+      "hora": "16:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "17:00",
+      "estado": "OCUPADA",
+      "reservaId": 158
+     },
+     {
+      "hora": "17:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "18:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "18:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "19:00",
+      "estado": "LIBRE",
+      "reservaId": null
+     },
+     {
+      "hora": "19:30",
+      "estado": "LIBRE",
+      "reservaId": null
+     }
+    ],
+    "reservas": [
+     {
+      "id": 149,
+      "codigo": "BH-2611-0149",
+      "fecha": "2026-11-12",
+      "horaInicio": "16:00",
+      "horaFin": "16:30",
+      "estado": "CONFIRMADA",
+      "origen": "APP",
+      "precio": 15.0,
+      "observaciones": null,
+      "servicio": {
+       "id": 1,
+       "nombre": "Corte clásico",
+       "duracionMin": 30
+      },
+      "barbero": {
+       "id": 3,
+       "nombreCompleto": "Mateo Ríos",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 7,
+       "nombreCompleto": "Sergio Lara",
+       "email": "sergio.lara@mail.example",
+       "telefono": null
+      },
+      "creadaPor": {
+       "id": 7,
+       "nombreCompleto": "Sergio Lara",
+       "rol": "CLIENTE"
+      },
+      "fechaCreacion": "2026-11-11T20:05:00+01:00",
+      "fechaCancelacion": null
+     },
+     {
+      "id": 158,
+      "codigo": "BH-2611-0158",
+      "fecha": "2026-11-12",
+      "horaInicio": "17:00",
+      "horaFin": "17:30",
+      "estado": "CONFIRMADA",
+      "origen": "TELEFONO",
+      "precio": 15.0,
+      "observaciones": "Avisar si se retrasa el anterior",
+      "servicio": {
+       "id": 1,
+       "nombre": "Corte clásico",
+       "duracionMin": 30
+      },
+      "barbero": {
+       "id": 3,
+       "nombreCompleto": "Mateo Ríos",
+       "fotoUrl": null
+      },
+      "cliente": {
+       "id": 5,
+       "nombreCompleto": "Hugo Martín",
+       "email": null,
+       "telefono": "600 000 104"
+      },
+      "creadaPor": {
+       "id": 1,
+       "nombreCompleto": "Laura Gómez",
+       "rol": "RECEPCION"
+      },
+      "fechaCreacion": "2026-11-12T15:10:00+01:00",
+      "fechaCancelacion": null
+     }
+    ]
+   },
+   {
+    "barbero": {
+     "id": 5,
+     "nombre": "Aitor",
+     "apellidos": "Gil",
+     "nombreCompleto": "Aitor Gil",
+     "fotoUrl": null,
+     "especialidad": "Diseños y líneas",
+     "activo": true
+    },
+    "trabaja": false,
+    "motivo": "NO_TRABAJA",
+    "horaInicio": null,
+    "horaFin": null,
+    "franjas": [
+     {
+      "hora": "10:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "10:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "11:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "11:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "12:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "12:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "13:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "13:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "14:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "14:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "15:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "15:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "16:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "16:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "17:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "17:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "18:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "18:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "19:00",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     },
+     {
+      "hora": "19:30",
+      "estado": "FUERA_DE_JORNADA",
+      "reservaId": null
+     }
+    ],
+    "reservas": []
+   }
+  ],
+  "generadaEn": "2026-11-12T15:10:00+01:00"
+ },
+ "GET /agenda 200 agenda_domingo": {
+  "fecha": "2026-11-15",
+  "abierto": false,
+  "motivo": "CERRADO",
+  "horaApertura": null,
+  "horaCierre": null,
+  "intervaloMin": 30,
+  "resumen": {
+   "total": 0,
+   "porAtender": 0,
+   "realizadas": 0,
+   "canceladas": 0
+  },
+  "barberos": [
+   {
+    "barbero": {
+     "id": 1,
+     "nombre": "Carlos",
+     "apellidos": "Navarro",
+     "nombreCompleto": "Carlos Navarro",
+     "fotoUrl": null,
+     "especialidad": "Fades y degradados",
+     "activo": true
+    },
+    "trabaja": false,
+    "motivo": "CERRADO",
+    "horaInicio": null,
+    "horaFin": null,
+    "franjas": [],
+    "reservas": []
+   },
+   {
+    "barbero": {
+     "id": 2,
+     "nombre": "Rubén",
+     "apellidos": "Ortega",
+     "nombreCompleto": "Rubén Ortega",
+     "fotoUrl": null,
+     "especialidad": "Barba y afeitado clásico",
+     "activo": true
+    },
+    "trabaja": false,
+    "motivo": "CERRADO",
+    "horaInicio": null,
+    "horaFin": null,
+    "franjas": [],
+    "reservas": []
+   },
+   {
+    "barbero": {
+     "id": 3,
+     "nombre": "Mateo",
+     "apellidos": "Ríos",
+     "nombreCompleto": "Mateo Ríos",
+     "fotoUrl": null,
+     "especialidad": "Cortes clásicos, infantiles y a tijera",
+     "activo": true
+    },
+    "trabaja": false,
+    "motivo": "CERRADO",
+    "horaInicio": null,
+    "horaFin": null,
+    "franjas": [],
+    "reservas": []
+   },
+   {
+    "barbero": {
+     "id": 5,
+     "nombre": "Aitor",
+     "apellidos": "Gil",
+     "nombreCompleto": "Aitor Gil",
+     "fotoUrl": null,
+     "especialidad": "Diseños y líneas",
+     "activo": true
+    },
+    "trabaja": false,
+    "motivo": "CERRADO",
+    "horaInicio": null,
+    "horaFin": null,
+    "franjas": [],
+    "reservas": []
+   }
+  ],
+  "generadaEn": "2026-11-12T15:10:00+01:00"
+ },
+ "GET /agenda 403 agenda_cliente": {
+  "error": {
+   "codigo": "SIN_PERMISO",
+   "mensaje": "No tienes permiso para esta operación",
+   "detalles": []
+  }
+ },
+ "GET /clientes 200 clientes": [
+  {
+   "id": 4,
+   "nombre": "Marta",
+   "apellidos": "Vidal",
+   "email": null,
+   "telefono": "600 000 103",
+   "avatarUrl": null,
+   "rol": "CLIENTE",
+   "estado": "SIN_CUENTA",
+   "fechaRegistro": "2026-11-05T11:40:00+01:00"
+  }
+ ],
+ "POST /clientes 201 cliente_creado": {
+  "id": 13,
+  "nombre": "Pol",
+  "apellidos": "Roca",
+  "email": null,
+  "telefono": "600 000 110",
+  "avatarUrl": null,
+  "rol": "CLIENTE",
+  "estado": "SIN_CUENTA",
+  "fechaRegistro": "2026-12-14T21:57:16+01:00"
+ },
+ "POST /clientes 400 cliente_validacion": {
+  "error": {
+   "codigo": "DATOS_NO_VALIDOS",
+   "mensaje": "Revisa los datos del formulario",
+   "detalles": [
+    {
+     "campo": "telefono",
+     "mensaje": "Teléfono no válido"
+    }
+   ]
+  }
+ },
+ "GET /clientes/{id} 200 cliente_detalle": {
+  "id": 4,
+  "nombre": "Marta",
+  "apellidos": "Vidal",
+  "email": null,
+  "telefono": "600 000 103",
+  "avatarUrl": null,
+  "rol": "CLIENTE",
+  "estado": "SIN_CUENTA",
+  "fechaRegistro": "2026-11-05T11:40:00+01:00",
+  "totalReservas": 1
+ },
+ "GET /clientes/{id} 404 cliente_no_existe": {
+  "error": {
+   "codigo": "CLIENTE_NO_ENCONTRADO",
+   "mensaje": "El cliente no existe",
+   "detalles": []
+  }
+ }
+}

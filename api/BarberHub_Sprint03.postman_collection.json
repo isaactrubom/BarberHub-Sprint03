@@ -1,0 +1,2253 @@
+{
+ "info": {
+  "name": "BarberHub API v3 (Sprint 03)",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+  "description": "Peticiones reales usadas para generar los ejemplos del contrato. Haz login (Auth) y copia el token en la variable token."
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost:8080/api/v1"
+  },
+  {
+   "key": "token",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "auth",
+   "item": [
+    {
+     "name": "login_ok → 200",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/auth/login",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "auth",
+        "login"
+       ]
+      }
+     }
+    },
+    {
+     "name": "login_recepcion → 200",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/auth/login",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "auth",
+        "login"
+       ]
+      }
+     }
+    },
+    {
+     "name": "login_incorrecto → 401",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/auth/login",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "auth",
+        "login"
+       ]
+      }
+     }
+    },
+    {
+     "name": "login_bloqueada → 403",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/auth/login",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "auth",
+        "login"
+       ]
+      }
+     }
+    },
+    {
+     "name": "registro_ok → 201",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/auth/registro",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "auth",
+        "registro"
+       ]
+      }
+     }
+    },
+    {
+     "name": "registro_duplicado → 409",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/auth/registro",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "auth",
+        "registro"
+       ]
+      }
+     }
+    },
+    {
+     "name": "registro_validacion → 400",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/auth/registro",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "auth",
+        "registro"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "usuarios",
+   "item": [
+    {
+     "name": "yo → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me"
+       ]
+      }
+     }
+    },
+    {
+     "name": "perfil_ok → 200",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me"
+       ]
+      }
+     }
+    },
+    {
+     "name": "perfil_tel → 400",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me"
+       ]
+      }
+     }
+    },
+    {
+     "name": "password_actual → 400",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me/password",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me",
+        "password"
+       ]
+      }
+     }
+    },
+    {
+     "name": "sin_token → 401",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me"
+       ]
+      }
+     }
+    },
+    {
+     "name": "token_malo → 401",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me"
+       ]
+      }
+     }
+    },
+    {
+     "name": "mis_proximas → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me/reservas?tipo=proximas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me",
+        "reservas"
+       ],
+       "query": [
+        {
+         "key": "tipo",
+         "value": "proximas"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "mis_historial → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me/reservas?tipo=historial",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me",
+        "reservas"
+       ],
+       "query": [
+        {
+         "key": "tipo",
+         "value": "historial"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "mis_vacia → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/usuarios/me/reservas?tipo=proximas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "usuarios",
+        "me",
+        "reservas"
+       ],
+       "query": [
+        {
+         "key": "tipo",
+         "value": "proximas"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "barberia",
+   "item": [
+    {
+     "name": "barberia → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberia",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberia"
+       ]
+      }
+     }
+    },
+    {
+     "name": "dias_especiales → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberia/dias-especiales?desde=2026-12-01&hasta=2027-01-31",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberia",
+        "dias-especiales"
+       ],
+       "query": [
+        {
+         "key": "desde",
+         "value": "2026-12-01"
+        },
+        {
+         "key": "hasta",
+         "value": "2027-01-31"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "dia_especial_creado → 201",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberia/dias-especiales",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberia",
+        "dias-especiales"
+       ]
+      }
+     }
+    },
+    {
+     "name": "dia_especial_conflicto → 409",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberia/dias-especiales",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberia",
+        "dias-especiales"
+       ]
+      }
+     }
+    },
+    {
+     "name": "horario_barberia_ok → 200",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberia/horario",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberia",
+        "horario"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "servicios",
+   "item": [
+    {
+     "name": "servicios → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios"
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicios_todos → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios?incluirInactivos=true",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios"
+       ],
+       "query": [
+        {
+         "key": "incluirInactivos",
+         "value": "true"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicios_inactivos_cliente → 403",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios?incluirInactivos=true",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios"
+       ],
+       "query": [
+        {
+         "key": "incluirInactivos",
+         "value": "true"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicio → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios/2",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios",
+        "2"
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicio_no_existe → 404",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios/99",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios",
+        "99"
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicio_creado → 201",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios"
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicio_duplicado → 409",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios"
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicio_validacion → 400",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios"
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicio_modificado → 200",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios/2",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios",
+        "2"
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicio_desactivado → 200",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios/7/estado",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios",
+        "7",
+        "estado"
+       ]
+      }
+     }
+    },
+    {
+     "name": "servicio_sin_permiso → 403",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/servicios",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "servicios"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "barberos",
+   "item": [
+    {
+     "name": "barberos → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos"
+       ]
+      }
+     }
+    },
+    {
+     "name": "barberos_todos → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos?incluirInactivos=true",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos"
+       ],
+       "query": [
+        {
+         "key": "incluirInactivos",
+         "value": "true"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "barbero → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/1",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "1"
+       ]
+      }
+     }
+    },
+    {
+     "name": "barbero_no_existe → 404",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/99",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "99"
+       ]
+      }
+     }
+    },
+    {
+     "name": "barbero_creado → 201",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos"
+       ]
+      }
+     }
+    },
+    {
+     "name": "barbero_modificado → 200",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/3",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "3"
+       ]
+      }
+     }
+    },
+    {
+     "name": "barbero_desactivar_conflicto → 409",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/3/estado",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "3",
+        "estado"
+       ]
+      }
+     }
+    },
+    {
+     "name": "barbero_activado → 200",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/4/estado",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "4",
+        "estado"
+       ]
+      }
+     }
+    },
+    {
+     "name": "barbero_desactivado → 200",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/4/estado",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "4",
+        "estado"
+       ]
+      }
+     }
+    },
+    {
+     "name": "jornada → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/3/horario",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "3",
+        "horario"
+       ]
+      }
+     }
+    },
+    {
+     "name": "jornada_modificada → 200",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/5/horario",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "5",
+        "horario"
+       ]
+      }
+     }
+    },
+    {
+     "name": "ausencias → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/2/ausencias",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "2",
+        "ausencias"
+       ]
+      }
+     }
+    },
+    {
+     "name": "ausencia_creada → 201",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/1/ausencias",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "1",
+        "ausencias"
+       ]
+      }
+     }
+    },
+    {
+     "name": "ausencia_conflicto → 409",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/barberos/1/ausencias",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "barberos",
+        "1",
+        "ausencias"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "disponibilidad",
+   "item": [
+    {
+     "name": "disp_barberos → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/disponibilidad/barberos?servicioId=2&fecha=2026-11-12",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "disponibilidad",
+        "barberos"
+       ],
+       "query": [
+        {
+         "key": "servicioId",
+         "value": "2"
+        },
+        {
+         "key": "fecha",
+         "value": "2026-11-12"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "disp_carlos → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/disponibilidad?servicioId=2&barberoId=1&fecha=2026-11-12",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "disponibilidad"
+       ],
+       "query": [
+        {
+         "key": "servicioId",
+         "value": "2"
+        },
+        {
+         "key": "barberoId",
+         "value": "1"
+        },
+        {
+         "key": "fecha",
+         "value": "2026-11-12"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "disp_ruben → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/disponibilidad?servicioId=2&barberoId=2&fecha=2026-11-12",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "disponibilidad"
+       ],
+       "query": [
+        {
+         "key": "servicioId",
+         "value": "2"
+        },
+        {
+         "key": "barberoId",
+         "value": "2"
+        },
+        {
+         "key": "fecha",
+         "value": "2026-11-12"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "disp_domingo → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/disponibilidad?servicioId=2&barberoId=1&fecha=2026-11-15",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "disponibilidad"
+       ],
+       "query": [
+        {
+         "key": "servicioId",
+         "value": "2"
+        },
+        {
+         "key": "barberoId",
+         "value": "1"
+        },
+        {
+         "key": "fecha",
+         "value": "2026-11-15"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "disp_inactivo → 400",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/disponibilidad?servicioId=2&barberoId=4&fecha=2026-11-13",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "disponibilidad"
+       ],
+       "query": [
+        {
+         "key": "servicioId",
+         "value": "2"
+        },
+        {
+         "key": "barberoId",
+         "value": "4"
+        },
+        {
+         "key": "fecha",
+         "value": "2026-11-13"
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "reservas",
+   "item": [
+    {
+     "name": "reserva_creada_app → 201",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_ocupada → 409",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_fuera_horario → 400",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_inactivo → 400",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_creada_recepcion → 201",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_origen → 400",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_cliente_ocupado → 409",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reservas_dia → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas?fecha=2026-11-12&barberoId=2",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ],
+       "query": [
+        {
+         "key": "fecha",
+         "value": "2026-11-12"
+        },
+        {
+         "key": "barberoId",
+         "value": "2"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "reservas_busqueda → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas?q=vidal",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas"
+       ],
+       "query": [
+        {
+         "key": "q",
+         "value": "vidal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_detalle → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/142",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "142"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_ajena → 403",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/128",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "128"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_no_existe → 404",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/9999",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "9999"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_observaciones → 200",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/139",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "139"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_no_empezada → 409",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/128",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "128"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_reasignada → 200",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/139/reasignar",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "139",
+        "reasignar"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_reasignar_ocupada → 409",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/131/reasignar",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "131",
+        "reasignar"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_cancelada → 200",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/143/cancelar",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "143",
+        "cancelar"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_cancelar_otra_vez → 409",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/143/cancelar",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "143",
+        "cancelar"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_cancelar_ajena → 403",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/145/cancelar",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "145",
+        "cancelar"
+       ]
+      }
+     }
+    },
+    {
+     "name": "reserva_cancelar_pasada → 409",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/reservas/104/cancelar",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "reservas",
+        "104",
+        "cancelar"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "agenda",
+   "item": [
+    {
+     "name": "agenda → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/agenda?fecha=2026-11-12",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "agenda"
+       ],
+       "query": [
+        {
+         "key": "fecha",
+         "value": "2026-11-12"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "agenda_domingo → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/agenda?fecha=2026-11-15",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "agenda"
+       ],
+       "query": [
+        {
+         "key": "fecha",
+         "value": "2026-11-15"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "agenda_cliente → 403",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/agenda",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "agenda"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "clientes",
+   "item": [
+    {
+     "name": "clientes → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/clientes?q=vidal",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "clientes"
+       ],
+       "query": [
+        {
+         "key": "q",
+         "value": "vidal"
+        }
+       ]
+      }
+     }
+    },
+    {
+     "name": "cliente_creado → 201",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/clientes",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "clientes"
+       ]
+      }
+     }
+    },
+    {
+     "name": "cliente_validacion → 400",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/clientes",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "clientes"
+       ]
+      }
+     }
+    },
+    {
+     "name": "cliente_detalle → 200",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/clientes/4",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "clientes",
+        "4"
+       ]
+      }
+     }
+    },
+    {
+     "name": "cliente_no_existe → 404",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Authorization",
+        "value": "Bearer {{token}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{base}}/clientes/999",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "clientes",
+        "999"
+       ]
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

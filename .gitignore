@@ -8,3 +8,4 @@ uploads/
 backend/uploads/
 *.log
 .DS_Store
+entregables/
