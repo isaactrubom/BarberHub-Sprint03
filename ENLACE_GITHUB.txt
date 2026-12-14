@@ -1,0 +1,6 @@
+Repositorio GitHub de BarberHub (Sprint 03 · 2DAM-G02)
+https://github.com/isaactrubom/BarberHub-Sprint03
+
+Ramas:
+- sprint03-multibarbero : entrega del Sprint 03 (todo el codigo nuevo)
+- main                  : punto de partida (Sprint 02)
