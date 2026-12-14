@@ -1,0 +1,8 @@
+# SOLO PARA DESARROLLO LOCAL. Usuario de BD creado con database/crear_usuario_app.sql.
+# Clave JWT de desarrollo: no usar en producción (allí va en BH_JWT_SECRET).
+spring:
+  datasource:
+    username: ${BH_DB_USER:barberhub_app}
+    password: ${BH_DB_PASSWORD:CambiaEstaClave_2027}
+barberhub:
+  jwt-secreto: ${BH_JWT_SECRET:dev-solo-local-barberhub-2dam-g02-clave-hs256-32+}

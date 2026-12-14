@@ -1,0 +1,10 @@
+target/
+build/
+.gradle/
+*.iml
+.idea/
+local.properties
+uploads/
+backend/uploads/
+*.log
+.DS_Store

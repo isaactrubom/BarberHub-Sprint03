@@ -1,0 +1,11 @@
+# Pruebas de integración: BD MariaDB local "barberhub_test" (se recrea desde database/barberhub.sql)
+# y reloj fijado al jueves 12/11/2026 15:10 (día de la demo del prototipo).
+spring:
+  datasource:
+    url: jdbc:mariadb://localhost:3306/barberhub_test
+    username: ${BH_TEST_DB_USER:root}
+    password: ${BH_TEST_DB_PASSWORD:}
+barberhub:
+  jwt-secreto: clave-de-pruebas-barberhub-hs256-de-32-caracteres
+  reloj-fijo: 2026-11-12T15:10
+  directorio-subidas: target/uploads-test

@@ -1,0 +1,54 @@
+# Configuración de BarberHub API. Los secretos NO están aquí: se pasan por variables
+# de entorno (BH_DB_URL, BH_DB_USER, BH_DB_PASSWORD, BH_JWT_SECRET).
+# Para desarrollo local usa el perfil dev (application-dev.yml).
+server:
+  port: ${BH_PORT:8080}
+  servlet:
+    context-path: /api/v1
+
+spring:
+  application:
+    name: barberhub-api
+  datasource:
+    url: ${BH_DB_URL:jdbc:mariadb://localhost:3306/barberhub}
+    username: ${BH_DB_USER:barberhub_app}
+    password: ${BH_DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 10
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+    time-zone: Europe/Madrid
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  mvc:
+    problemdetails:
+      enabled: false
+  web:
+    # Mensajes de validación en castellano para todas las peticiones
+    locale: es_ES
+    locale-resolver: fixed
+
+barberhub:
+  jwt-secreto: ${BH_JWT_SECRET:}
+  jwt-duracion: 8h
+  zona-horaria: Europe/Madrid
+  reloj-fijo: ${BH_RELOJ_FIJO:}
+  directorio-subidas: ${BH_UPLOADS:./uploads}
+  barberia-por-defecto: 1
+
+# Swagger UI muestra el contrato escrito a mano (api/barberhub_openapi.yaml), no uno generado
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    url: /api/v1/openapi.yaml
+    path: /swagger-ui.html
+
+logging:
+  level:
+    root: INFO

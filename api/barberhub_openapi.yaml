@@ -1,0 +1,5433 @@
+# BarberHub · Contrato OpenAPI del Sprint 03 (fuente única de verdad para backend, Android y escritorio)
+openapi: 3.0.3
+info:
+  title: BarberHub API
+  version: 3.0.0
+  description: |
+    API REST de BarberHub (Sprint 03, Proyecto Intermodular DAM, grupo 2DAM-G02).
+
+    **Fuente única de verdad (SDD).** Este contrato lo implementa el backend Spring Boot (`backend/`) y lo consumen la app Android (`mobile/`) y la de escritorio (`desktop/`). Los DTOs de las tres partes se escriben a partir de estos esquemas y las pruebas comprueban que las respuestas reales cumplen el contrato.
+
+    **Novedad del Sprint 03: varios barberos por barbería.** Cada reserva pertenece a un barbero (`barberoId`). La disponibilidad se calcula por barbero: dos barberos pueden tener reservas a la misma hora; un mismo barbero no puede tener dos reservas solapadas. Nuevos recursos: `/barberos` (con jornada semanal y ausencias), `/disponibilidad/barberos`, `/barberia/dias-especiales`, `PUT /reservas/{id}/reasignar`. Cambian `POST /reservas` y `GET /disponibilidad` (piden `barberoId`), `Reserva` (incluye `barbero`) y `Agenda` (una columna por barbero).
+
+    **Autenticación:** JWT en `Authorization: Bearer <token>` (POST /auth/login). Incluye `sub`, `rol` (CLIENTE o RECEPCION) y `barberiaId`; caduca a las 8 h.
+
+    **Formatos:** fecha `AAAA-MM-DD`, hora `HH:MM`, fecha-hora ISO 8601 con zona (Europe/Madrid).
+
+    **Errores:** `{"error": {"codigo", "mensaje", "detalles"}}`.
+
+    | HTTP | Códigos |
+    |---|---|
+    | 400 | DATOS_NO_VALIDOS, FECHA_NO_VALIDA, FECHA_PASADA, DIA_CERRADO, FUERA_DE_HORARIO, HORA_NO_VALIDA, ORIGEN_NO_VALIDO, SERVICIO_INACTIVO, BARBERO_INACTIVO, BARBERO_NO_DISPONIBLE |
+    | 401 | NO_AUTENTICADO, TOKEN_NO_VALIDO, CREDENCIALES_INCORRECTAS |
+    | 403 | SIN_PERMISO, CUENTA_BLOQUEADA, CLIENTE_BLOQUEADO |
+    | 404 | RECURSO_NO_ENCONTRADO, SERVICIO_NO_ENCONTRADO, BARBERO_NO_ENCONTRADO, RESERVA_NO_ENCONTRADA, CLIENTE_NO_ENCONTRADO |
+    | 409 | FRANJA_OCUPADA, CLIENTE_OCUPADO, ESTADO_NO_VALIDO, RESERVA_PASADA, EMAIL_DUPLICADO, SERVICIO_DUPLICADO, DIA_ESPECIAL_DUPLICADO, CONFLICTO_RESERVAS, DUPLICADO |
+    | 500 | ERROR_INTERNO |
+
+    **Ejemplos:** son respuestas reales de la API con el reloj fijado al jueves 12/11/2026 a las 15:10 (día de la demo del prototipo) sobre los datos de `database/barberhub.sql`. Contraseña de los usuarios de prueba: `Barber2026!`.
+  contact:
+    name: 2DAM-G02 · Isaac Trujillo, Enzo Ruiz, Iker Mayor
+servers:
+- url: http://localhost:8080/api/v1
+  description: Servidor local
+- url: http://10.0.2.2:8080/api/v1
+  description: El mismo servidor visto desde el emulador de Android
+tags:
+- name: Auth
+- name: Usuarios
+- name: Barbería
+- name: Servicios
+- name: Barberos
+- name: Disponibilidad
+- name: Reservas
+- name: Agenda
+- name: Clientes
+paths:
+  /auth/registro:
+    post:
+      tags:
+      - Auth
+      summary: Registro de un cliente (M02)
+      operationId: registrarCliente
+      description: |-
+        Crea una cuenta CLIENTE ACTIVA (contraseña guardada con bcrypt) y devuelve un token para entrar sin hacer login.
+
+        **Rol requerido:** público
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistroPeticion'
+            examples:
+              ok:
+                summary: ok
+                value:
+                  nombre: Carla
+                  apellidos: Molina
+                  email: carla.molina@mail.example
+                  password: Corte2027
+                  telefono: null
+                  aceptaPrivacidad: true
+      security: []
+      responses:
+        '201':
+          description: Cuenta creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthRespuesta'
+              examples:
+                registro_ok:
+                  summary: registro ok
+                  value:
+                    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJiYXJiZXJodWItYXBpIiwic3ViIjoiMTIiLCJleHAiOjE3OTczMTA2MzUsImlhdCI6MTc5NzI4MTgzNSwicm9sIjoiQ0xJRU5URSJ9.XUvoTJ5YrO1PhDK49g_9seinLzCm8zX97yt6dEjzE58
+                    tipo: Bearer
+                    expiraEn: 28800
+                    usuario:
+                      id: 12
+                      nombre: Carla
+                      apellidos: Molina
+                      email: carla.molina@mail.example
+                      telefono: null
+                      avatarUrl: null
+                      rol: CLIENTE
+                      estado: ACTIVA
+                      barberiaId: null
+                      fechaRegistro: '2026-12-14T21:57:15+01:00'
+        '400':
+          description: Datos no válidos (M03)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                registro_validacion:
+                  summary: registro validacion
+                  value:
+                    error:
+                      codigo: DATOS_NO_VALIDOS
+                      mensaje: Revisa los datos del formulario
+                      detalles:
+                      - campo: email
+                        mensaje: debe ser una dirección de correo electrónico con formato correcto
+                      - campo: password
+                        mensaje: Mínimo 8 caracteres, con letras y números
+                      - campo: aceptaPrivacidad
+                        mensaje: Debes aceptar la política de privacidad
+                      - campo: nombre
+                        mensaje: no debe estar vacío
+        '409':
+          description: Email ya registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                registro_duplicado:
+                  summary: registro duplicado
+                  value:
+                    error:
+                      codigo: EMAIL_DUPLICADO
+                      mensaje: Ya existe una cuenta con ese email
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      summary: Iniciar sesión (M04 / D01)
+      operationId: login
+      description: |-
+        Valida email y contraseña y devuelve un JWT válido 8 horas. Lo usan las dos apps; el rol del token decide qué puede hacer cada una.
+
+        **Rol requerido:** público
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginPeticion'
+            examples:
+              cliente:
+                summary: cliente
+                value:
+                  email: alex.romero@mail.example
+                  password: Barber2026!
+      security: []
+      responses:
+        '200':
+          description: Login correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthRespuesta'
+              examples:
+                login_ok:
+                  summary: login ok
+                  value:
+                    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJiYXJiZXJodWItYXBpIiwic3ViIjoiMiIsImV4cCI6MTc5NzMxMDYzNSwiaWF0IjoxNzk3MjgxODM1LCJyb2wiOiJDTElFTlRFIn0.HaMUWneqORYo3ZPMEsU-vikqTQgQ72auz_OWEIjHae0
+                    tipo: Bearer
+                    expiraEn: 28800
+                    usuario:
+                      id: 2
+                      nombre: Álex
+                      apellidos: Romero
+                      email: alex.romero@mail.example
+                      telefono: 600 000 101
+                      avatarUrl: null
+                      rol: CLIENTE
+                      estado: ACTIVA
+                      barberiaId: null
+                      fechaRegistro: '2026-09-02T18:20:00+02:00'
+                login_recepcion:
+                  summary: login recepcion
+                  value:
+                    token: eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJiYXJiZXJodWItYXBpIiwic3ViIjoiMSIsImJhcmJlcmlhSWQiOjEsImV4cCI6MTc5NzMxMDYzNSwiaWF0IjoxNzk3MjgxODM1LCJyb2wiOiJSRUNFUENJT04ifQ.evLBCI04g4m0tSpaJ2mzLWs-kHnCyHyg8lXO9YHEJPI
+                    tipo: Bearer
+                    expiraEn: 28800
+                    usuario:
+                      id: 1
+                      nombre: Laura
+                      apellidos: Gómez
+                      email: laura.gomez@navajastudio.example
+                      telefono: 930 000 112
+                      avatarUrl: null
+                      rol: RECEPCION
+                      estado: ACTIVA
+                      barberiaId: 1
+                      fechaRegistro: '2026-09-01T09:30:00+02:00'
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Credenciales incorrectas (M05 / D02)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                login_incorrecto:
+                  summary: login incorrecto
+                  value:
+                    error:
+                      codigo: CREDENCIALES_INCORRECTAS
+                      mensaje: Email o contraseña incorrectos
+                      detalles: []
+        '403':
+          description: Cuenta bloqueada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                login_bloqueada:
+                  summary: login bloqueada
+                  value:
+                    error:
+                      codigo: CUENTA_BLOQUEADA
+                      mensaje: Tu cuenta está bloqueada. Contacta con la barbería.
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /usuarios/me:
+    get:
+      tags:
+      - Usuarios
+      summary: Mi perfil (M50)
+      operationId: miPerfil
+      description: |-
+        Datos del usuario del token.
+
+        **Rol requerido:** CLIENTE o RECEPCION
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Perfil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+              examples:
+                yo:
+                  summary: yo
+                  value:
+                    id: 2
+                    nombre: Álex
+                    apellidos: Romero
+                    email: alex.romero@mail.example
+                    telefono: 600 000 101
+                    avatarUrl: null
+                    rol: CLIENTE
+                    estado: ACTIVA
+                    barberiaId: null
+                    fechaRegistro: '2026-09-02T18:20:00+02:00'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    patch:
+      tags:
+      - Usuarios
+      summary: Editar mis datos (M51)
+      operationId: editarPerfil
+      description: |-
+        Cambia solo los campos enviados.
+
+        **Rol requerido:** CLIENTE o RECEPCION
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PerfilPeticion'
+            examples:
+              telefono:
+                summary: telefono
+                value:
+                  telefono: 600 000 101
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Perfil actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+              examples:
+                perfil_ok:
+                  summary: perfil ok
+                  value:
+                    id: 2
+                    nombre: Álex
+                    apellidos: Romero
+                    email: alex.romero@mail.example
+                    telefono: 600 000 101
+                    avatarUrl: null
+                    rol: CLIENTE
+                    estado: ACTIVA
+                    barberiaId: null
+                    fechaRegistro: '2026-09-02T18:20:00+02:00'
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                perfil_tel:
+                  summary: perfil tel
+                  value:
+                    error:
+                      codigo: DATOS_NO_VALIDOS
+                      mensaje: Revisa los datos del formulario
+                      detalles:
+                      - campo: telefono
+                        mensaje: Teléfono no válido
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '409':
+          description: Email ya registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /usuarios/me/password:
+    put:
+      tags:
+      - Usuarios
+      summary: Cambiar contraseña (M53)
+      operationId: cambiarPassword
+      description: |-
+        Comprueba la contraseña actual y que la nueva se haya repetido igual.
+
+        **Rol requerido:** CLIENTE o RECEPCION
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioPasswordPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Contraseña cambiada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '400':
+          description: Contraseña actual incorrecta o nueva no válida (M54)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                password_actual:
+                  summary: password actual
+                  value:
+                    error:
+                      codigo: DATOS_NO_VALIDOS
+                      mensaje: La contraseña actual no es correcta
+                      detalles:
+                      - campo: passwordActual
+                        mensaje: No coincide con tu contraseña actual
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /usuarios/me/avatar:
+    put:
+      tags:
+      - Usuarios
+      summary: Subir avatar (M52)
+      operationId: subirAvatar
+      description: |-
+        Guarda la imagen en el servidor y devuelve el usuario con avatarUrl.
+
+        **Rol requerido:** CLIENTE o RECEPCION
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - archivo
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+                  description: JPG o PNG, máx. 2 MB
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Avatar actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '400':
+          description: Imagen no válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    delete:
+      tags:
+      - Usuarios
+      summary: Quitar avatar (M52)
+      operationId: quitarAvatar
+      description: |-
+        Deja avatarUrl a null.
+
+        **Rol requerido:** CLIENTE o RECEPCION
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Avatar eliminado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Usuario'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberia:
+    get:
+      tags:
+      - Barbería
+      summary: Datos de la barbería (M40)
+      operationId: verBarberia
+      description: |-
+        Datos y horario semanal de la barbería (la de la app o, con token de recepción, la suya).
+
+        **Rol requerido:** público
+      security: []
+      responses:
+        '200':
+          description: Barbería
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Barberia'
+              examples:
+                barberia:
+                  summary: barberia
+                  value:
+                    id: 1
+                    nombre: Navaja Studio
+                    descripcion: Barbería urbana en Gràcia dedicada a cortes clásicos, fades y cuidado de la barba.
+                    direccion: C/ de Verdi 42, 08012 Barcelona
+                    telefono: 930 000 111
+                    email: hola@navajastudio.example
+                    intervaloMin: 30
+                    horario:
+                    - dia: LUNES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: MARTES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: MIERCOLES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: JUEVES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: VIERNES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: SABADO
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '14:00'
+                    - dia: DOMINGO
+                      abierto: false
+                      horaApertura: null
+                      horaCierre: null
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberia/horario:
+    put:
+      tags:
+      - Barbería
+      summary: Cambiar horario semanal
+      operationId: cambiarHorario
+      description: |-
+        Sustituye el horario de apertura. Si dejara reservas confirmadas futuras fuera, responde 409 CONFLICTO_RESERVAS con la lista.
+
+        **Rol requerido:** RECEPCION
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HorarioSemanalPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Horario actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Barberia'
+              examples:
+                horario_barberia_ok:
+                  summary: horario barberia ok
+                  value:
+                    id: 1
+                    nombre: Navaja Studio
+                    descripcion: Barbería urbana en Gràcia dedicada a cortes clásicos, fades y cuidado de la barba.
+                    direccion: C/ de Verdi 42, 08012 Barcelona
+                    telefono: 930 000 111
+                    email: hola@navajastudio.example
+                    intervaloMin: 30
+                    horario:
+                    - dia: LUNES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: MARTES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: MIERCOLES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: JUEVES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: VIERNES
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '20:00'
+                    - dia: SABADO
+                      abierto: true
+                      horaApertura: '10:00'
+                      horaCierre: '14:00'
+                    - dia: DOMINGO
+                      abierto: false
+                      horaApertura: null
+                      horaCierre: null
+        '400':
+          description: Horario no válido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '409':
+          description: Reservas afectadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberia/dias-especiales:
+    get:
+      tags:
+      - Barbería
+      summary: Festivos y horarios especiales
+      operationId: listarDiasEspeciales
+      description: |-
+        Por defecto, desde hoy hasta dentro de un año.
+
+        **Rol requerido:** público
+      parameters:
+      - name: desde
+        in: query
+        required: false
+        description: Desde (incluida)
+        schema:
+          type: string
+          format: date
+          example: '2026-11-12'
+      - name: hasta
+        in: query
+        required: false
+        description: Hasta (incluida)
+        schema:
+          type: string
+          format: date
+          example: '2026-11-12'
+      security: []
+      responses:
+        '200':
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DiaEspecial'
+              examples:
+                dias_especiales:
+                  summary: dias especiales
+                  value:
+                  - id: 1
+                    fecha: '2026-12-08'
+                    cerrado: true
+                    horaApertura: null
+                    horaCierre: null
+                    descripcion: Inmaculada Concepción
+                  - id: 2
+                    fecha: '2026-12-24'
+                    cerrado: false
+                    horaApertura: '10:00'
+                    horaCierre: '14:00'
+                    descripcion: 'Nochebuena: solo mañana'
+                  - id: 3
+                    fecha: '2026-12-25'
+                    cerrado: true
+                    horaApertura: null
+                    horaCierre: null
+                    descripcion: Navidad
+                  - id: 4
+                    fecha: '2026-12-26'
+                    cerrado: true
+                    horaApertura: null
+                    horaCierre: null
+                    descripcion: Sant Esteve
+                  - id: 5
+                    fecha: '2026-12-31'
+                    cerrado: false
+                    horaApertura: '10:00'
+                    horaCierre: '14:00'
+                    descripcion: 'Nochevieja: solo mañana'
+                  - id: 6
+                    fecha: '2027-01-01'
+                    cerrado: true
+                    horaApertura: null
+                    horaCierre: null
+                    descripcion: Año Nuevo
+                  - id: 7
+                    fecha: '2027-01-06'
+                    cerrado: true
+                    horaApertura: null
+                    horaCierre: null
+                    descripcion: Reyes
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    post:
+      tags:
+      - Barbería
+      summary: Añadir festivo u horario especial
+      operationId: crearDiaEspecial
+      description: |-
+        No se permite si ese día hay reservas confirmadas que quedarían fuera (409 CONFLICTO_RESERVAS).
+
+        **Rol requerido:** RECEPCION
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DiaEspecialPeticion'
+            examples:
+              festivo:
+                summary: festivo
+                value:
+                  fecha: '2027-03-19'
+                  cerrado: true
+                  descripcion: Sant Josep
+              horario:
+                summary: horario
+                value:
+                  fecha: '2027-04-01'
+                  cerrado: false
+                  horaApertura: '10:00'
+                  horaCierre: '14:00'
+                  descripcion: Jueves Santo
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiaEspecial'
+              examples:
+                dia_especial_creado:
+                  summary: dia especial creado
+                  value:
+                    id: 8
+                    fecha: '2027-03-19'
+                    cerrado: true
+                    horaApertura: null
+                    horaCierre: null
+                    descripcion: Sant Josep
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '409':
+          description: Ya existe o hay reservas afectadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                dia_especial_conflicto:
+                  summary: dia especial conflicto
+                  value:
+                    error:
+                      codigo: CONFLICTO_RESERVAS
+                      mensaje: Ese día hay reservas confirmadas (2 reserva(s) afectada(s)). Reasígnalas o cancélalas antes.
+                      detalles:
+                      - campo: BH-2612-0143
+                        mensaje: 03/12/2026 18:00–18:30 · Álex Romero · Carlos Navarro
+                      - campo: BH-2612-0144
+                        mensaje: 03/12/2026 18:30–19:30 · Jordi Puig · Carlos Navarro
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberia/dias-especiales/{id}:
+    delete:
+      tags:
+      - Barbería
+      summary: Eliminar día especial
+      operationId: borrarDiaEspecial
+      description: |-
+        Vuelve a aplicarse el horario semanal ese día.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Eliminado
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /servicios:
+    get:
+      tags:
+      - Servicios
+      summary: Listar servicios (M10 / D40)
+      operationId: listarServicios
+      description: |-
+        Por defecto solo los activos. Con incluirInactivos=true (solo recepción) también los desactivados.
+
+        **Rol requerido:** público (inactivos: RECEPCION)
+      parameters:
+      - name: incluirInactivos
+        in: query
+        required: false
+        description: Incluir desactivados
+        schema:
+          type: boolean
+          default: false
+      security: []
+      responses:
+        '200':
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Servicio'
+              examples:
+                servicios:
+                  summary: servicios
+                  value:
+                  - id: 1
+                    nombre: Corte clásico
+                    descripcion: Corte a tijera y máquina con lavado y peinado.
+                    precio: 15.0
+                    duracionMin: 30
+                    activo: true
+                  - id: 2
+                    nombre: Fade
+                    descripcion: Degradado a máquina con acabado a tijera.
+                    precio: 18.0
+                    duracionMin: 45
+                    activo: true
+                  - id: 3
+                    nombre: Corte + barba
+                    descripcion: Corte completo y barba con toalla caliente.
+                    precio: 25.0
+                    duracionMin: 60
+                    activo: true
+                  - id: 4
+                    nombre: Arreglo de barba
+                    descripcion: Perfilado y recorte con navaja.
+                    precio: 10.0
+                    duracionMin: 20
+                    activo: true
+                  - id: 5
+                    nombre: Lavado + peinado
+                    descripcion: Lavado, masaje capilar y peinado.
+                    precio: 8.0
+                    duracionMin: 20
+                    activo: true
+                  - id: 6
+                    nombre: Corte infantil
+                    descripcion: Para menores de 12 años.
+                    precio: 12.0
+                    duracionMin: 30
+                    activo: true
+                servicios_todos:
+                  summary: servicios todos
+                  value:
+                  - id: 1
+                    nombre: Corte clásico
+                    descripcion: Corte a tijera y máquina con lavado y peinado.
+                    precio: 15.0
+                    duracionMin: 30
+                    activo: true
+                  - id: 2
+                    nombre: Fade
+                    descripcion: Degradado a máquina con acabado a tijera.
+                    precio: 18.0
+                    duracionMin: 45
+                    activo: true
+                  - id: 3
+                    nombre: Corte + barba
+                    descripcion: Corte completo y barba con toalla caliente.
+                    precio: 25.0
+                    duracionMin: 60
+                    activo: true
+                  - id: 4
+                    nombre: Arreglo de barba
+                    descripcion: Perfilado y recorte con navaja.
+                    precio: 10.0
+                    duracionMin: 20
+                    activo: true
+                  - id: 5
+                    nombre: Lavado + peinado
+                    descripcion: Lavado, masaje capilar y peinado.
+                    precio: 8.0
+                    duracionMin: 20
+                    activo: true
+                  - id: 6
+                    nombre: Corte infantil
+                    descripcion: Para menores de 12 años.
+                    precio: 12.0
+                    duracionMin: 30
+                    activo: true
+                  - id: 7
+                    nombre: Afeitado tradicional
+                    descripcion: Afeitado completo con navaja y toalla caliente.
+                    precio: 14.0
+                    duracionMin: 30
+                    activo: false
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Un cliente pide inactivos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                servicios_inactivos_cliente:
+                  summary: servicios inactivos cliente
+                  value:
+                    error:
+                      codigo: SIN_PERMISO
+                      mensaje: Solo recepción puede ver los servicios desactivados
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    post:
+      tags:
+      - Servicios
+      summary: Crear servicio (D41)
+      operationId: crearServicio
+      description: |-
+        Alta en el catálogo.
+
+        **Rol requerido:** RECEPCION
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicioPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servicio'
+              examples:
+                servicio_creado:
+                  summary: servicio creado
+                  value:
+                    id: 8
+                    nombre: Tinte de barba
+                    descripcion: Coloración de la barba con tinte semipermanente.
+                    precio: 12.0
+                    duracionMin: 30
+                    activo: true
+        '400':
+          description: Datos no válidos (D45)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                servicio_validacion:
+                  summary: servicio validacion
+                  value:
+                    error:
+                      codigo: DATOS_NO_VALIDOS
+                      mensaje: Revisa los datos del formulario
+                      detalles:
+                      - campo: nombre
+                        mensaje: no debe estar vacío
+                      - campo: precio
+                        mensaje: debe ser mayor que o igual a 0.00
+                      - campo: duracionMin
+                        mensaje: debe ser mayor que o igual a 5
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                servicio_sin_permiso:
+                  summary: servicio sin permiso
+                  value:
+                    error:
+                      codigo: SIN_PERMISO
+                      mensaje: No tienes permiso para esta operación
+                      detalles: []
+        '409':
+          description: Nombre duplicado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                servicio_duplicado:
+                  summary: servicio duplicado
+                  value:
+                    error:
+                      codigo: SERVICIO_DUPLICADO
+                      mensaje: Ya existe un servicio con ese nombre
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /servicios/{id}:
+    get:
+      tags:
+      - Servicios
+      summary: Detalle de servicio (M11)
+      operationId: verServicio
+      description: |2-
+
+
+        **Rol requerido:** público
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      security: []
+      responses:
+        '200':
+          description: Servicio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servicio'
+              examples:
+                servicio:
+                  summary: servicio
+                  value:
+                    id: 2
+                    nombre: Fade
+                    descripcion: Degradado a máquina con acabado a tijera.
+                    precio: 18.0
+                    duracionMin: 45
+                    activo: true
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                servicio_no_existe:
+                  summary: servicio no existe
+                  value:
+                    error:
+                      codigo: SERVICIO_NO_ENCONTRADO
+                      mensaje: El servicio no existe
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    put:
+      tags:
+      - Servicios
+      summary: Editar servicio (D42)
+      operationId: editarServicio
+      description: |-
+        Las reservas ya hechas conservan su precio y su hora de fin.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicioPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servicio'
+              examples:
+                servicio_modificado:
+                  summary: servicio modificado
+                  value:
+                    id: 2
+                    nombre: Fade
+                    descripcion: Degradado a máquina con acabado a tijera.
+                    precio: 19.0
+                    duracionMin: 45
+                    activo: true
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Nombre duplicado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /servicios/{id}/estado:
+    patch:
+      tags:
+      - Servicios
+      summary: Activar o desactivar servicio (D43)
+      operationId: estadoServicio
+      description: |-
+        Los servicios no se borran: se desactivan.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EstadoPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Servicio'
+              examples:
+                servicio_desactivado:
+                  summary: servicio desactivado
+                  value:
+                    id: 7
+                    nombre: Afeitado tradicional
+                    descripcion: Afeitado completo con navaja y toalla caliente.
+                    precio: 14.0
+                    duracionMin: 30
+                    activo: false
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberos:
+    get:
+      tags:
+      - Barberos
+      summary: Listar barberos
+      operationId: listarBarberos
+      description: |-
+        Barberos activos de la barbería. Con incluirInactivos=true (recepción) también los desactivados.
+
+        **Rol requerido:** público (inactivos: RECEPCION)
+      parameters:
+      - name: incluirInactivos
+        in: query
+        required: false
+        description: Incluir desactivados
+        schema:
+          type: boolean
+          default: false
+      security: []
+      responses:
+        '200':
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Barbero'
+              examples:
+                barberos:
+                  summary: barberos
+                  value:
+                  - id: 1
+                    nombre: Carlos
+                    apellidos: Navarro
+                    nombreCompleto: Carlos Navarro
+                    fotoUrl: null
+                    especialidad: Fades y degradados
+                    activo: true
+                  - id: 2
+                    nombre: Rubén
+                    apellidos: Ortega
+                    nombreCompleto: Rubén Ortega
+                    fotoUrl: null
+                    especialidad: Barba y afeitado clásico
+                    activo: true
+                  - id: 3
+                    nombre: Mateo
+                    apellidos: Ríos
+                    nombreCompleto: Mateo Ríos
+                    fotoUrl: null
+                    especialidad: Cortes clásicos e infantiles
+                    activo: true
+                barberos_todos:
+                  summary: barberos todos
+                  value:
+                  - id: 1
+                    nombre: Carlos
+                    apellidos: Navarro
+                    nombreCompleto: Carlos Navarro
+                    fotoUrl: null
+                    especialidad: Fades y degradados
+                    activo: true
+                  - id: 2
+                    nombre: Rubén
+                    apellidos: Ortega
+                    nombreCompleto: Rubén Ortega
+                    fotoUrl: null
+                    especialidad: Barba y afeitado clásico
+                    activo: true
+                  - id: 3
+                    nombre: Mateo
+                    apellidos: Ríos
+                    nombreCompleto: Mateo Ríos
+                    fotoUrl: null
+                    especialidad: Cortes clásicos e infantiles
+                    activo: true
+                  - id: 4
+                    nombre: Sergi
+                    apellidos: Mas
+                    nombreCompleto: Sergi Mas
+                    fotoUrl: null
+                    especialidad: Color y diseño
+                    activo: false
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Un cliente pide inactivos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    post:
+      tags:
+      - Barberos
+      summary: Dar de alta un barbero
+      operationId: crearBarbero
+      description: |-
+        Se crea sin jornada: asígnala con PUT /barberos/{id}/horario para que admita reservas.
+
+        **Rol requerido:** RECEPCION
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BarberoPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Barbero'
+              examples:
+                barbero_creado:
+                  summary: barbero creado
+                  value:
+                    id: 5
+                    nombre: Aitor
+                    apellidos: Gil
+                    nombreCompleto: Aitor Gil
+                    fotoUrl: null
+                    especialidad: Diseños y líneas
+                    activo: true
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberos/{id}:
+    get:
+      tags:
+      - Barberos
+      summary: Detalle de barbero
+      operationId: verBarbero
+      description: |2-
+
+
+        **Rol requerido:** público
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      security: []
+      responses:
+        '200':
+          description: Barbero
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Barbero'
+              examples:
+                barbero:
+                  summary: barbero
+                  value:
+                    id: 1
+                    nombre: Carlos
+                    apellidos: Navarro
+                    nombreCompleto: Carlos Navarro
+                    fotoUrl: null
+                    especialidad: Fades y degradados
+                    activo: true
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                barbero_no_existe:
+                  summary: barbero no existe
+                  value:
+                    error:
+                      codigo: BARBERO_NO_ENCONTRADO
+                      mensaje: El barbero no existe
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    put:
+      tags:
+      - Barberos
+      summary: Modificar barbero
+      operationId: editarBarbero
+      description: |2-
+
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BarberoPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Barbero'
+              examples:
+                barbero_modificado:
+                  summary: barbero modificado
+                  value:
+                    id: 3
+                    nombre: Mateo
+                    apellidos: Ríos
+                    nombreCompleto: Mateo Ríos
+                    fotoUrl: null
+                    especialidad: Cortes clásicos, infantiles y a tijera
+                    activo: true
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Desactivar con reservas pendientes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberos/{id}/estado:
+    patch:
+      tags:
+      - Barberos
+      summary: Activar o desactivar barbero
+      operationId: estadoBarbero
+      description: |-
+        Un barbero inactivo no admite reservas. No se puede desactivar con reservas confirmadas futuras (409 CONFLICTO_RESERVAS).
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EstadoPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Barbero'
+              examples:
+                barbero_activado:
+                  summary: barbero activado
+                  value:
+                    id: 4
+                    nombre: Sergi
+                    apellidos: Mas
+                    nombreCompleto: Sergi Mas
+                    fotoUrl: null
+                    especialidad: Color y diseño
+                    activo: true
+                barbero_desactivado:
+                  summary: barbero desactivado
+                  value:
+                    id: 4
+                    nombre: Sergi
+                    apellidos: Mas
+                    nombreCompleto: Sergi Mas
+                    fotoUrl: null
+                    especialidad: Color y diseño
+                    activo: false
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Tiene reservas pendientes
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                barbero_desactivar_conflicto:
+                  summary: barbero desactivar conflicto
+                  value:
+                    error:
+                      codigo: CONFLICTO_RESERVAS
+                      mensaje: El barbero tiene reservas confirmadas pendientes (1 reserva(s) afectada(s)). Reasígnalas o
+                        cancélalas antes.
+                      detalles:
+                      - campo: BH-2611-0149
+                        mensaje: 12/11/2026 16:00–16:30 · Sergio Lara · Mateo Ríos
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberos/{id}/foto:
+    put:
+      tags:
+      - Barberos
+      summary: Subir foto del barbero
+      operationId: fotoBarbero
+      description: |2-
+
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - archivo
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+                  description: JPG o PNG, máx. 2 MB
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Barbero'
+        '400':
+          description: Imagen no válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberos/{id}/horario:
+    get:
+      tags:
+      - Barberos
+      summary: Jornada semanal del barbero
+      operationId: verJornada
+      description: |-
+        Siempre 7 días.
+
+        **Rol requerido:** público
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      security: []
+      responses:
+        '200':
+          description: Jornada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JornadaSemanal'
+              examples:
+                jornada:
+                  summary: jornada
+                  value:
+                    barberoId: 3
+                    dias:
+                    - dia: LUNES
+                      trabaja: true
+                      horaInicio: '14:00'
+                      horaFin: '20:00'
+                    - dia: MARTES
+                      trabaja: true
+                      horaInicio: '14:00'
+                      horaFin: '20:00'
+                    - dia: MIERCOLES
+                      trabaja: true
+                      horaInicio: '14:00'
+                      horaFin: '20:00'
+                    - dia: JUEVES
+                      trabaja: true
+                      horaInicio: '14:00'
+                      horaFin: '20:00'
+                    - dia: VIERNES
+                      trabaja: true
+                      horaInicio: '14:00'
+                      horaFin: '20:00'
+                    - dia: SABADO
+                      trabaja: true
+                      horaInicio: '10:00'
+                      horaFin: '14:00'
+                    - dia: DOMINGO
+                      trabaja: false
+                      horaInicio: null
+                      horaFin: null
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    put:
+      tags:
+      - Barberos
+      summary: Cambiar jornada semanal
+      operationId: cambiarJornada
+      description: |-
+        Si dejara reservas confirmadas futuras fuera de la jornada, responde 409 CONFLICTO_RESERVAS.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JornadaSemanalPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JornadaSemanal'
+              examples:
+                jornada_modificada:
+                  summary: jornada modificada
+                  value:
+                    barberoId: 5
+                    dias:
+                    - dia: LUNES
+                      trabaja: true
+                      horaInicio: '10:00'
+                      horaFin: '16:00'
+                    - dia: MARTES
+                      trabaja: false
+                      horaInicio: null
+                      horaFin: null
+                    - dia: MIERCOLES
+                      trabaja: true
+                      horaInicio: '10:00'
+                      horaFin: '16:00'
+                    - dia: JUEVES
+                      trabaja: false
+                      horaInicio: null
+                      horaFin: null
+                    - dia: VIERNES
+                      trabaja: true
+                      horaInicio: '10:00'
+                      horaFin: '16:00'
+                    - dia: SABADO
+                      trabaja: false
+                      horaInicio: null
+                      horaFin: null
+                    - dia: DOMINGO
+                      trabaja: false
+                      horaInicio: null
+                      horaFin: null
+        '400':
+          description: Jornada no válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Reservas afectadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberos/{id}/ausencias:
+    get:
+      tags:
+      - Barberos
+      summary: Ausencias del barbero
+      operationId: listarAusencias
+      description: |-
+        Vacaciones y días libres desde hace 30 días en adelante.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Lista
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ausencia'
+              examples:
+                ausencias:
+                  summary: ausencias
+                  value:
+                  - id: 1
+                    barberoId: 2
+                    fechaInicio: '2026-12-28'
+                    fechaFin: '2027-01-03'
+                    motivo: Vacaciones de Navidad
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    post:
+      tags:
+      - Barberos
+      summary: Registrar ausencia
+      operationId: crearAusencia
+      description: |-
+        No se permite si el barbero tiene reservas confirmadas en esas fechas (409 CONFLICTO_RESERVAS).
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AusenciaPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ausencia'
+              examples:
+                ausencia_creada:
+                  summary: ausencia creada
+                  value:
+                    id: 2
+                    barberoId: 1
+                    fechaInicio: '2027-02-15'
+                    fechaFin: '2027-02-19'
+                    motivo: Formación
+        '400':
+          description: Fechas no válidas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Reservas afectadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                ausencia_conflicto:
+                  summary: ausencia conflicto
+                  value:
+                    error:
+                      codigo: CONFLICTO_RESERVAS
+                      mensaje: El barbero tiene reservas en esas fechas (2 reserva(s) afectada(s)). Reasígnalas o cancélalas
+                        antes.
+                      detalles:
+                      - campo: BH-2612-0143
+                        mensaje: 03/12/2026 18:00–18:30 · Álex Romero · Carlos Navarro
+                      - campo: BH-2612-0144
+                        mensaje: 03/12/2026 18:30–19:30 · Jordi Puig · Carlos Navarro
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /barberos/{id}/ausencias/{idAusencia}:
+    delete:
+      tags:
+      - Barberos
+      summary: Eliminar ausencia
+      operationId: borrarAusencia
+      description: |2-
+
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      - name: idAusencia
+        in: path
+        required: true
+        description: Identificador de la ausencia
+        schema:
+          type: integer
+      security:
+      - bearerAuth: []
+      responses:
+        '204':
+          description: Eliminada
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /disponibilidad/barberos:
+    get:
+      tags:
+      - Disponibilidad
+      summary: Barberos disponibles para un servicio y día
+      operationId: barberosDisponibles
+      description: |-
+        Paso «elige barbero»: para cada barbero activo indica si atiende ese día, cuántas franjas libres tiene para el servicio y la primera.
+
+        **Rol requerido:** CLIENTE o RECEPCION
+      parameters:
+      - name: servicioId
+        in: query
+        required: true
+        description: Servicio
+        schema:
+          type: integer
+        example: 2
+      - name: fecha
+        in: query
+        required: false
+        description: Día (por defecto, hoy)
+        schema:
+          type: string
+          format: date
+          example: '2026-11-12'
+        example: '2026-11-12'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Barberos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DisponibilidadBarberos'
+              examples:
+                disp_barberos:
+                  summary: disp barberos
+                  value:
+                    servicioId: 2
+                    fecha: '2026-11-12'
+                    barberos:
+                    - barbero:
+                        id: 1
+                        nombre: Carlos
+                        apellidos: Navarro
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                        especialidad: Fades y degradados
+                        activo: true
+                      trabaja: true
+                      motivo: null
+                      franjasLibres: 0
+                      primeraLibre: null
+                    - barbero:
+                        id: 2
+                        nombre: Rubén
+                        apellidos: Ortega
+                        nombreCompleto: Rubén Ortega
+                        fotoUrl: null
+                        especialidad: Barba y afeitado clásico
+                        activo: true
+                      trabaja: true
+                      motivo: null
+                      franjasLibres: 5
+                      primeraLibre: '15:30'
+                    - barbero:
+                        id: 3
+                        nombre: Mateo
+                        apellidos: Ríos
+                        nombreCompleto: Mateo Ríos
+                        fotoUrl: null
+                        especialidad: Cortes clásicos, infantiles y a tijera
+                        activo: true
+                      trabaja: true
+                      motivo: null
+                      franjasLibres: 6
+                      primeraLibre: '16:30'
+                    - barbero:
+                        id: 5
+                        nombre: Aitor
+                        apellidos: Gil
+                        nombreCompleto: Aitor Gil
+                        fotoUrl: null
+                        especialidad: Diseños y líneas
+                        activo: true
+                      trabaja: false
+                      motivo: NO_TRABAJA
+                      franjasLibres: 0
+                      primeraLibre: null
+        '400':
+          description: Servicio inactivo o parámetros no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: Servicio inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /disponibilidad:
+    get:
+      tags:
+      - Disponibilidad
+      summary: Franjas de un barbero (M22 / D31)
+      operationId: disponibilidad
+      description: |-
+        Ejecuta `sp_disponibilidad`: franjas cada 30 min dentro de la jornada del barbero (intersección con el horario de la barbería y sin ausencias). Estados: LIBRE, OCUPADA (dentro de una reserva no cancelada de ESE barbero), NO_CABE (el servicio se solaparía con su siguiente reserva o acabaría tras su jornada) y PASADA. Las reservas de otros barberos no afectan. Si no atiende ese día, trabaja=false, motivo indica por qué y franjas está vacía.
+
+        **Rol requerido:** CLIENTE o RECEPCION
+      parameters:
+      - name: servicioId
+        in: query
+        required: true
+        description: Servicio
+        schema:
+          type: integer
+        example: 2
+      - name: barberoId
+        in: query
+        required: true
+        description: Barbero
+        schema:
+          type: integer
+        example: 1
+      - name: fecha
+        in: query
+        required: false
+        description: Día (por defecto, hoy)
+        schema:
+          type: string
+          format: date
+          example: '2026-11-12'
+        example: '2026-11-12'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Disponibilidad
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Disponibilidad'
+              examples:
+                disp_carlos:
+                  summary: disp carlos
+                  value:
+                    servicioId: 2
+                    servicio: Fade
+                    duracionMin: 45
+                    barberoId: 1
+                    barbero: Carlos Navarro
+                    fecha: '2026-11-12'
+                    abierto: true
+                    trabaja: true
+                    motivo: null
+                    horaApertura: '10:00'
+                    horaCierre: '20:00'
+                    horaInicio: '10:00'
+                    horaFin: '20:00'
+                    intervaloMin: 30
+                    franjas:
+                    - horaInicio: '10:00'
+                      horaFin: '10:45'
+                      estado: PASADA
+                    - horaInicio: '10:30'
+                      horaFin: '11:15'
+                      estado: PASADA
+                    - horaInicio: '11:00'
+                      horaFin: '11:45'
+                      estado: PASADA
+                    - horaInicio: '11:30'
+                      horaFin: '12:15'
+                      estado: PASADA
+                    - horaInicio: '12:00'
+                      horaFin: '12:45'
+                      estado: PASADA
+                    - horaInicio: '12:30'
+                      horaFin: '13:15'
+                      estado: PASADA
+                    - horaInicio: '13:00'
+                      horaFin: '13:45'
+                      estado: PASADA
+                    - horaInicio: '13:30'
+                      horaFin: '14:15'
+                      estado: PASADA
+                    - horaInicio: '14:00'
+                      horaFin: '14:45'
+                      estado: PASADA
+                    - horaInicio: '14:30'
+                      horaFin: '15:15'
+                      estado: PASADA
+                    - horaInicio: '15:00'
+                      horaFin: '15:45'
+                      estado: PASADA
+                    - horaInicio: '15:30'
+                      horaFin: '16:15'
+                      estado: NO_CABE
+                    - horaInicio: '16:00'
+                      horaFin: '16:45'
+                      estado: OCUPADA
+                    - horaInicio: '16:30'
+                      horaFin: '17:15'
+                      estado: OCUPADA
+                    - horaInicio: '17:00'
+                      horaFin: '17:45'
+                      estado: OCUPADA
+                    - horaInicio: '17:30'
+                      horaFin: '18:15'
+                      estado: OCUPADA
+                    - horaInicio: '18:00'
+                      horaFin: '18:45'
+                      estado: OCUPADA
+                    - horaInicio: '18:30'
+                      horaFin: '19:15'
+                      estado: OCUPADA
+                    - horaInicio: '19:00'
+                      horaFin: '19:45'
+                      estado: OCUPADA
+                    - horaInicio: '19:30'
+                      horaFin: '20:15'
+                      estado: NO_CABE
+                disp_ruben:
+                  summary: disp ruben
+                  value:
+                    servicioId: 2
+                    servicio: Fade
+                    duracionMin: 45
+                    barberoId: 2
+                    barbero: Rubén Ortega
+                    fecha: '2026-11-12'
+                    abierto: true
+                    trabaja: true
+                    motivo: null
+                    horaApertura: '10:00'
+                    horaCierre: '20:00'
+                    horaInicio: '10:00'
+                    horaFin: '20:00'
+                    intervaloMin: 30
+                    franjas:
+                    - horaInicio: '10:00'
+                      horaFin: '10:45'
+                      estado: PASADA
+                    - horaInicio: '10:30'
+                      horaFin: '11:15'
+                      estado: PASADA
+                    - horaInicio: '11:00'
+                      horaFin: '11:45'
+                      estado: PASADA
+                    - horaInicio: '11:30'
+                      horaFin: '12:15'
+                      estado: PASADA
+                    - horaInicio: '12:00'
+                      horaFin: '12:45'
+                      estado: PASADA
+                    - horaInicio: '12:30'
+                      horaFin: '13:15'
+                      estado: PASADA
+                    - horaInicio: '13:00'
+                      horaFin: '13:45'
+                      estado: PASADA
+                    - horaInicio: '13:30'
+                      horaFin: '14:15'
+                      estado: PASADA
+                    - horaInicio: '14:00'
+                      horaFin: '14:45'
+                      estado: PASADA
+                    - horaInicio: '14:30'
+                      horaFin: '15:15'
+                      estado: PASADA
+                    - horaInicio: '15:00'
+                      horaFin: '15:45'
+                      estado: PASADA
+                    - horaInicio: '15:30'
+                      horaFin: '16:15'
+                      estado: LIBRE
+                    - horaInicio: '16:00'
+                      horaFin: '16:45'
+                      estado: LIBRE
+                    - horaInicio: '16:30'
+                      horaFin: '17:15'
+                      estado: NO_CABE
+                    - horaInicio: '17:00'
+                      horaFin: '17:45'
+                      estado: OCUPADA
+                    - horaInicio: '17:30'
+                      horaFin: '18:15'
+                      estado: OCUPADA
+                    - horaInicio: '18:00'
+                      horaFin: '18:45'
+                      estado: LIBRE
+                    - horaInicio: '18:30'
+                      horaFin: '19:15'
+                      estado: LIBRE
+                    - horaInicio: '19:00'
+                      horaFin: '19:45'
+                      estado: LIBRE
+                    - horaInicio: '19:30'
+                      horaFin: '20:15'
+                      estado: NO_CABE
+                disp_domingo:
+                  summary: disp domingo
+                  value:
+                    servicioId: 2
+                    servicio: Fade
+                    duracionMin: 45
+                    barberoId: 1
+                    barbero: Carlos Navarro
+                    fecha: '2026-11-15'
+                    abierto: false
+                    trabaja: false
+                    motivo: CERRADO
+                    horaApertura: null
+                    horaCierre: null
+                    horaInicio: null
+                    horaFin: null
+                    intervaloMin: 30
+                    franjas: []
+        '400':
+          description: Barbero o servicio inactivo, parámetros no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                disp_inactivo:
+                  summary: disp inactivo
+                  value:
+                    error:
+                      codigo: BARBERO_INACTIVO
+                      mensaje: El barbero no admite reservas
+                      detalles: []
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: Servicio o barbero inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /reservas:
+    post:
+      tags:
+      - Reservas
+      summary: Crear reserva (M25 / D31)
+      operationId: crearReserva
+      description: |-
+        Llama a `sp_crear_reserva`, que en UNA transacción bloquea la fila del barbero (SELECT ... FOR UPDATE) y comprueba: barbero activo y de la misma barbería, servicio activo, fecha futura, día abierto, jornada del barbero, hora alineada con una franja, que el servicio cabe y que no se solapa con otra reserva activa del barbero ni del cliente. Dos reservas simultáneas con el mismo barbero: solo una obtiene 201; la otra, 409 FRANJA_OCUPADA. Con barberos distintos, las dos se aceptan.
+
+        - **CLIENTE:** reserva para sí mismo; origen APP lo pone el servidor. No puede enviar clienteId ni origen.
+        - **RECEPCION:** debe enviar clienteId y origen (TELEFONO o PRESENCIAL).
+
+        En FRANJA_OCUPADA, `detalles` dice con qué reserva choca (recepción ve también el cliente y el código).
+
+        **Rol requerido:** CLIENTE o RECEPCION
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaPeticion'
+            examples:
+              cliente:
+                summary: cliente
+                value:
+                  servicioId: 2
+                  barberoId: 2
+                  fecha: '2026-11-12'
+                  horaInicio: '15:30'
+              recepcion:
+                summary: recepcion
+                value:
+                  servicioId: 1
+                  barberoId: 3
+                  fecha: '2026-11-12'
+                  horaInicio: '17:00'
+                  clienteId: 5
+                  origen: TELEFONO
+                  observaciones: Avisar si se retrasa el anterior
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Reserva creada (M26 / D35)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                reserva_creada_app:
+                  summary: reserva creada app
+                  value:
+                    id: 157
+                    codigo: BH-2611-0157
+                    fecha: '2026-11-12'
+                    horaInicio: '15:30'
+                    horaFin: '16:15'
+                    estado: CONFIRMADA
+                    origen: APP
+                    precio: 19.0
+                    observaciones: null
+                    servicio:
+                      id: 2
+                      nombre: Fade
+                      duracionMin: 45
+                    barbero:
+                      id: 2
+                      nombreCompleto: Rubén Ortega
+                      fotoUrl: null
+                    cliente:
+                      id: 6
+                      nombreCompleto: Jordi Puig
+                      email: jordi.puig@mail.example
+                      telefono: 600 000 105
+                    creadaPor:
+                      id: 6
+                      nombreCompleto: Jordi Puig
+                      rol: CLIENTE
+                    fechaCreacion: '2026-11-12T15:10:00+01:00'
+                    fechaCancelacion: null
+                reserva_creada_recepcion:
+                  summary: reserva creada recepcion
+                  value:
+                    id: 158
+                    codigo: BH-2611-0158
+                    fecha: '2026-11-12'
+                    horaInicio: '17:00'
+                    horaFin: '17:30'
+                    estado: CONFIRMADA
+                    origen: TELEFONO
+                    precio: 15.0
+                    observaciones: Avisar si se retrasa el anterior
+                    servicio:
+                      id: 1
+                      nombre: Corte clásico
+                      duracionMin: 30
+                    barbero:
+                      id: 3
+                      nombreCompleto: Mateo Ríos
+                      fotoUrl: null
+                    cliente:
+                      id: 5
+                      nombreCompleto: Hugo Martín
+                      email: null
+                      telefono: 600 000 104
+                    creadaPor:
+                      id: 1
+                      nombreCompleto: Laura Gómez
+                      rol: RECEPCION
+                    fechaCreacion: '2026-11-12T15:10:00+01:00'
+                    fechaCancelacion: null
+        '400':
+          description: Fecha u hora no reservable, barbero inactivo o datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                reserva_fuera_horario:
+                  summary: reserva fuera horario
+                  value:
+                    error:
+                      codigo: FUERA_DE_HORARIO
+                      mensaje: El servicio no cabe dentro de la jornada del barbero
+                      detalles: []
+                reserva_inactivo:
+                  summary: reserva inactivo
+                  value:
+                    error:
+                      codigo: BARBERO_INACTIVO
+                      mensaje: El barbero no admite reservas
+                      detalles: []
+                reserva_origen:
+                  summary: reserva origen
+                  value:
+                    error:
+                      codigo: DATOS_NO_VALIDOS
+                      mensaje: Indica el cliente y el origen (TELEFONO o PRESENCIAL)
+                      detalles:
+                      - campo: clienteId
+                        mensaje: Obligatorio
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Cliente bloqueado o sin permiso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Servicio, barbero o cliente inexistente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Franja ocupada (M24 / D34)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                reserva_ocupada:
+                  summary: reserva ocupada
+                  value:
+                    error:
+                      codigo: FRANJA_OCUPADA
+                      mensaje: El barbero ya tiene una reserva en esa franja
+                      detalles:
+                      - campo: horaInicio
+                        mensaje: Ocupada de 17:00 a 17:45 (12/11, Carlos Navarro)
+                reserva_cliente_ocupado:
+                  summary: reserva cliente ocupado
+                  value:
+                    error:
+                      codigo: CLIENTE_OCUPADO
+                      mensaje: El cliente ya tiene otra reserva a esa hora
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    get:
+      tags:
+      - Reservas
+      summary: Listado y búsqueda de reservas (D30 / D32 / D33)
+      operationId: listarReservas
+      description: |-
+        Filtros combinables por fecha o rango, cliente (id o texto), barbero, estado y código.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: fecha
+        in: query
+        required: false
+        description: Un día concreto
+        schema:
+          type: string
+          format: date
+          example: '2026-11-12'
+      - name: desde
+        in: query
+        required: false
+        description: Inicio del rango
+        schema:
+          type: string
+          format: date
+          example: '2026-11-12'
+      - name: hasta
+        in: query
+        required: false
+        description: Fin del rango
+        schema:
+          type: string
+          format: date
+          example: '2026-11-12'
+      - name: clienteId
+        in: query
+        required: false
+        description: Cliente
+        schema:
+          type: integer
+      - name: barberoId
+        in: query
+        required: false
+        description: Barbero
+        schema:
+          type: integer
+      - name: q
+        in: query
+        required: false
+        description: Texto en nombre, email o teléfono del cliente
+        schema:
+          type: string
+        example: vidal
+      - name: estado
+        in: query
+        required: false
+        description: Estado
+        schema:
+          $ref: '#/components/schemas/EstadoReserva'
+      - name: codigo
+        in: query
+        required: false
+        description: Código BH-AAMM-NNNN
+        schema:
+          type: string
+      - name: limite
+        in: query
+        required: false
+        description: Máximo de resultados
+        schema:
+          type: integer
+          default: 50
+          minimum: 1
+          maximum: 200
+      - name: desplazamiento
+        in: query
+        required: false
+        description: Resultados a saltar
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Lista paginada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaReservas'
+              examples:
+                reservas_dia:
+                  summary: reservas dia
+                  value:
+                    total: 3
+                    limite: 50
+                    desplazamiento: 0
+                    reservas:
+                    - id: 147
+                      codigo: BH-2611-0147
+                      fecha: '2026-11-12'
+                      horaInicio: '11:00'
+                      horaFin: '11:20'
+                      estado: REALIZADA
+                      origen: APP
+                      precio: 10.0
+                      observaciones: null
+                      servicio:
+                        id: 4
+                        nombre: Arreglo de barba
+                        duracionMin: 20
+                      barbero:
+                        id: 2
+                        nombreCompleto: Rubén Ortega
+                        fotoUrl: null
+                      cliente:
+                        id: 10
+                        nombreCompleto: Laia Serra
+                        email: laia.serra@mail.example
+                        telefono: 600 000 108
+                      creadaPor:
+                        id: 10
+                        nombreCompleto: Laia Serra
+                        rol: CLIENTE
+                      fechaCreacion: '2026-11-10T09:00:00+01:00'
+                      fechaCancelacion: null
+                    - id: 157
+                      codigo: BH-2611-0157
+                      fecha: '2026-11-12'
+                      horaInicio: '15:30'
+                      horaFin: '16:15'
+                      estado: CONFIRMADA
+                      origen: APP
+                      precio: 19.0
+                      observaciones: null
+                      servicio:
+                        id: 2
+                        nombre: Fade
+                        duracionMin: 45
+                      barbero:
+                        id: 2
+                        nombreCompleto: Rubén Ortega
+                        fotoUrl: null
+                      cliente:
+                        id: 6
+                        nombreCompleto: Jordi Puig
+                        email: jordi.puig@mail.example
+                        telefono: 600 000 105
+                      creadaPor:
+                        id: 6
+                        nombreCompleto: Jordi Puig
+                        rol: CLIENTE
+                      fechaCreacion: '2026-11-12T15:10:00+01:00'
+                      fechaCancelacion: null
+                    - id: 148
+                      codigo: BH-2611-0148
+                      fecha: '2026-11-12'
+                      horaInicio: '17:00'
+                      horaFin: '18:00'
+                      estado: CONFIRMADA
+                      origen: TELEFONO
+                      precio: 25.0
+                      observaciones: null
+                      servicio:
+                        id: 3
+                        nombre: Corte + barba
+                        duracionMin: 60
+                      barbero:
+                        id: 2
+                        nombreCompleto: Rubén Ortega
+                        fotoUrl: null
+                      cliente:
+                        id: 9
+                        nombreCompleto: Dani Ruiz
+                        email: dani.ruiz@mail.example
+                        telefono: 600 000 107
+                      creadaPor:
+                        id: 1
+                        nombreCompleto: Laura Gómez
+                        rol: RECEPCION
+                      fechaCreacion: '2026-11-11T18:30:00+01:00'
+                      fechaCancelacion: null
+                reservas_busqueda:
+                  summary: reservas busqueda
+                  value:
+                    total: 1
+                    limite: 50
+                    desplazamiento: 0
+                    reservas:
+                    - id: 139
+                      codigo: BH-2611-0139
+                      fecha: '2026-11-12'
+                      horaInicio: '18:00'
+                      horaFin: '19:00'
+                      estado: CONFIRMADA
+                      origen: TELEFONO
+                      precio: 25.0
+                      observaciones: Prefiere que le llamen si hay retraso.
+                      servicio:
+                        id: 3
+                        nombre: Corte + barba
+                        duracionMin: 60
+                      barbero:
+                        id: 1
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                      cliente:
+                        id: 4
+                        nombreCompleto: Marta Vidal
+                        email: null
+                        telefono: 600 000 103
+                      creadaPor:
+                        id: 1
+                        nombreCompleto: Laura Gómez
+                        rol: RECEPCION
+                      fechaCreacion: '2026-11-12T13:40:00+01:00'
+                      fechaCancelacion: null
+        '400':
+          description: Filtros no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /reservas/{id}:
+    get:
+      tags:
+      - Reservas
+      summary: Detalle de reserva (M31 / D21)
+      operationId: verReserva
+      description: |2-
+
+
+        **Rol requerido:** CLIENTE (las suyas) o RECEPCION (su barbería)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Reserva
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                reserva_detalle:
+                  summary: reserva detalle
+                  value:
+                    id: 142
+                    codigo: BH-2611-0142
+                    fecha: '2026-11-12'
+                    horaInicio: '17:00'
+                    horaFin: '17:45'
+                    estado: CONFIRMADA
+                    origen: APP
+                    precio: 18.0
+                    observaciones: null
+                    servicio:
+                      id: 2
+                      nombre: Fade
+                      duracionMin: 45
+                    barbero:
+                      id: 1
+                      nombreCompleto: Carlos Navarro
+                      fotoUrl: null
+                    cliente:
+                      id: 2
+                      nombreCompleto: Álex Romero
+                      email: alex.romero@mail.example
+                      telefono: 600 000 101
+                    creadaPor:
+                      id: 2
+                      nombreCompleto: Álex Romero
+                      rol: CLIENTE
+                    fechaCreacion: '2026-11-12T15:12:00+01:00'
+                    fechaCancelacion: null
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Reserva de otro cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                reserva_ajena:
+                  summary: reserva ajena
+                  value:
+                    error:
+                      codigo: SIN_PERMISO
+                      mensaje: No puedes ver esta reserva
+                      detalles: []
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                reserva_no_existe:
+                  summary: reserva no existe
+                  value:
+                    error:
+                      codigo: RESERVA_NO_ENCONTRADA
+                      mensaje: La reserva no existe
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    patch:
+      tags:
+      - Reservas
+      summary: Marcar como realizada u observaciones (D23)
+      operationId: gestionarReserva
+      description: |-
+        Confirma la asistencia (REALIZADA) de una reserva CONFIRMADA que ya ha empezado y/o cambia las observaciones.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GestionReservaPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                reserva_observaciones:
+                  summary: reserva observaciones
+                  value:
+                    id: 139
+                    codigo: BH-2611-0139
+                    fecha: '2026-11-12'
+                    horaInicio: '18:00'
+                    horaFin: '19:00'
+                    estado: CONFIRMADA
+                    origen: TELEFONO
+                    precio: 25.0
+                    observaciones: Llamar al 600 000 103 si hay retraso
+                    servicio:
+                      id: 3
+                      nombre: Corte + barba
+                      duracionMin: 60
+                    barbero:
+                      id: 1
+                      nombreCompleto: Carlos Navarro
+                      fotoUrl: null
+                    cliente:
+                      id: 4
+                      nombreCompleto: Marta Vidal
+                      email: null
+                      telefono: 600 000 103
+                    creadaPor:
+                      id: 1
+                      nombreCompleto: Laura Gómez
+                      rol: RECEPCION
+                    fechaCreacion: '2026-11-12T13:40:00+01:00'
+                    fechaCancelacion: null
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Estado no válido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                reserva_no_empezada:
+                  summary: reserva no empezada
+                  value:
+                    error:
+                      codigo: ESTADO_NO_VALIDO
+                      mensaje: La reserva todavía no ha empezado
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /reservas/{id}/cancelar:
+    post:
+      tags:
+      - Reservas
+      summary: Cancelar reserva (M34 / D24)
+      operationId: cancelarReserva
+      description: |-
+        Llama a `sp_cancelar_reserva`. La franja queda libre al instante para las dos apps.
+
+        **Rol requerido:** CLIENTE (las suyas) o RECEPCION (su barbería)
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Cancelada (M35 / D25)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                reserva_cancelada:
+                  summary: reserva cancelada
+                  value:
+                    id: 143
+                    codigo: BH-2612-0143
+                    fecha: '2026-12-03'
+                    horaInicio: '18:00'
+                    horaFin: '18:30'
+                    estado: CANCELADA
+                    origen: APP
+                    precio: 15.0
+                    observaciones: null
+                    servicio:
+                      id: 1
+                      nombre: Corte clásico
+                      duracionMin: 30
+                    barbero:
+                      id: 1
+                      nombreCompleto: Carlos Navarro
+                      fotoUrl: null
+                    cliente:
+                      id: 2
+                      nombreCompleto: Álex Romero
+                      email: alex.romero@mail.example
+                      telefono: 600 000 101
+                    creadaPor:
+                      id: 2
+                      nombreCompleto: Álex Romero
+                      rol: CLIENTE
+                    fechaCreacion: '2026-11-20T10:00:00+01:00'
+                    fechaCancelacion: '2026-11-12T15:10:00+01:00'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Reserva de otro cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                reserva_cancelar_ajena:
+                  summary: reserva cancelar ajena
+                  value:
+                    error:
+                      codigo: SIN_PERMISO
+                      mensaje: No puedes gestionar esta reserva
+                      detalles: []
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Ya cancelada, realizada o empezada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                reserva_cancelar_otra_vez:
+                  summary: reserva cancelar otra vez
+                  value:
+                    error:
+                      codigo: ESTADO_NO_VALIDO
+                      mensaje: Solo se pueden cancelar reservas confirmadas
+                      detalles: []
+                reserva_cancelar_pasada:
+                  summary: reserva cancelar pasada
+                  value:
+                    error:
+                      codigo: ESTADO_NO_VALIDO
+                      mensaje: Solo se pueden cancelar reservas confirmadas
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /reservas/{id}/reasignar:
+    put:
+      tags:
+      - Reservas
+      summary: Reasignar barbero, fecha u hora
+      operationId: reasignarReserva
+      description: |-
+        Llama a `sp_reasignar_reserva`: mismas reglas que al crear y mismo código de reserva. Conserva la duración reservada.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReasignacionPeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Reasignada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reserva'
+              examples:
+                reserva_reasignada:
+                  summary: reserva reasignada
+                  value:
+                    id: 139
+                    codigo: BH-2611-0139
+                    fecha: '2026-11-12'
+                    horaInicio: '18:00'
+                    horaFin: '19:00'
+                    estado: CONFIRMADA
+                    origen: TELEFONO
+                    precio: 25.0
+                    observaciones: Llamar al 600 000 103 si hay retraso
+                    servicio:
+                      id: 3
+                      nombre: Corte + barba
+                      duracionMin: 60
+                    barbero:
+                      id: 2
+                      nombreCompleto: Rubén Ortega
+                      fotoUrl: null
+                    cliente:
+                      id: 4
+                      nombreCompleto: Marta Vidal
+                      email: null
+                      telefono: 600 000 103
+                    creadaPor:
+                      id: 1
+                      nombreCompleto: Laura Gómez
+                      rol: RECEPCION
+                    fechaCreacion: '2026-11-12T13:40:00+01:00'
+                    fechaCancelacion: null
+        '400':
+          description: No reservable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Franja ocupada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                reserva_reasignar_ocupada:
+                  summary: reserva reasignar ocupada
+                  value:
+                    error:
+                      codigo: FRANJA_OCUPADA
+                      mensaje: El barbero ya tiene una reserva en esa franja
+                      detalles:
+                      - campo: horaInicio
+                        mensaje: Ocupada de 17:00 a 18:00 (12/11, Rubén Ortega, Dani Ruiz, BH-2611-0148)
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /usuarios/me/reservas:
+    get:
+      tags:
+      - Reservas
+      summary: Mis reservas (M30 / M32)
+      operationId: misReservas
+      description: |-
+        proximas: confirmadas que aún no han terminado (orden ascendente). historial: el resto (descendente).
+
+        **Rol requerido:** CLIENTE
+      parameters:
+      - name: tipo
+        in: query
+        required: false
+        description: Qué reservas
+        schema:
+          type: string
+          enum:
+          - proximas
+          - historial
+          default: proximas
+      - name: limite
+        in: query
+        required: false
+        description: Máximo
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 200
+      - name: desplazamiento
+        in: query
+        required: false
+        description: A saltar
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Lista
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListaReservas'
+              examples:
+                mis_proximas:
+                  summary: mis proximas
+                  value:
+                    total: 1
+                    limite: 20
+                    desplazamiento: 0
+                    reservas:
+                    - id: 142
+                      codigo: BH-2611-0142
+                      fecha: '2026-11-12'
+                      horaInicio: '17:00'
+                      horaFin: '17:45'
+                      estado: CONFIRMADA
+                      origen: APP
+                      precio: 18.0
+                      observaciones: null
+                      servicio:
+                        id: 2
+                        nombre: Fade
+                        duracionMin: 45
+                      barbero:
+                        id: 1
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                      cliente:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        email: alex.romero@mail.example
+                        telefono: 600 000 101
+                      creadaPor:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        rol: CLIENTE
+                      fechaCreacion: '2026-11-12T15:12:00+01:00'
+                      fechaCancelacion: null
+                mis_historial:
+                  summary: mis historial
+                  value:
+                    total: 4
+                    limite: 20
+                    desplazamiento: 0
+                    reservas:
+                    - id: 143
+                      codigo: BH-2612-0143
+                      fecha: '2026-12-03'
+                      horaInicio: '18:00'
+                      horaFin: '18:30'
+                      estado: CANCELADA
+                      origen: APP
+                      precio: 15.0
+                      observaciones: null
+                      servicio:
+                        id: 1
+                        nombre: Corte clásico
+                        duracionMin: 30
+                      barbero:
+                        id: 1
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                      cliente:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        email: alex.romero@mail.example
+                        telefono: 600 000 101
+                      creadaPor:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        rol: CLIENTE
+                      fechaCreacion: '2026-11-20T10:00:00+01:00'
+                      fechaCancelacion: '2026-11-12T15:10:00+01:00'
+                    - id: 87
+                      codigo: BH-2610-0087
+                      fecha: '2026-10-14'
+                      horaInicio: '18:00'
+                      horaFin: '19:00'
+                      estado: REALIZADA
+                      origen: APP
+                      precio: 25.0
+                      observaciones: null
+                      servicio:
+                        id: 3
+                        nombre: Corte + barba
+                        duracionMin: 60
+                      barbero:
+                        id: 1
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                      cliente:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        email: alex.romero@mail.example
+                        telefono: 600 000 101
+                      creadaPor:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        rol: CLIENTE
+                      fechaCreacion: '2026-10-10T20:41:00+02:00'
+                      fechaCancelacion: null
+                    - id: 31
+                      codigo: BH-2609-0031
+                      fecha: '2026-09-19'
+                      horaInicio: '11:00'
+                      horaFin: '11:20'
+                      estado: REALIZADA
+                      origen: APP
+                      precio: 10.0
+                      observaciones: null
+                      servicio:
+                        id: 4
+                        nombre: Arreglo de barba
+                        duracionMin: 20
+                      barbero:
+                        id: 1
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                      cliente:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        email: alex.romero@mail.example
+                        telefono: 600 000 101
+                      creadaPor:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        rol: CLIENTE
+                      fechaCreacion: '2026-09-16T09:12:00+02:00'
+                      fechaCancelacion: null
+                    - id: 12
+                      codigo: BH-2609-0012
+                      fecha: '2026-09-04'
+                      horaInicio: '17:30'
+                      horaFin: '18:00'
+                      estado: REALIZADA
+                      origen: APP
+                      precio: 15.0
+                      observaciones: null
+                      servicio:
+                        id: 1
+                        nombre: Corte clásico
+                        duracionMin: 30
+                      barbero:
+                        id: 1
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                      cliente:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        email: alex.romero@mail.example
+                        telefono: 600 000 101
+                      creadaPor:
+                        id: 2
+                        nombreCompleto: Álex Romero
+                        rol: CLIENTE
+                      fechaCreacion: '2026-09-02T18:30:00+02:00'
+                      fechaCancelacion: null
+                mis_vacia:
+                  summary: mis vacia
+                  value:
+                    total: 0
+                    limite: 20
+                    desplazamiento: 0
+                    reservas: []
+        '400':
+          description: Parámetros no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /agenda:
+    get:
+      tags:
+      - Agenda
+      summary: Agenda diaria por barbero (D10 / D20)
+      operationId: agenda
+      description: |-
+        Una columna por barbero con sus franjas (LIBRE, OCUPADA, FUERA_DE_JORNADA) y sus reservas del día (también las canceladas). La app de escritorio la vuelve a pedir cada pocos segundos para reflejar al momento las reservas hechas desde Android.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: fecha
+        in: query
+        required: false
+        description: Día (por defecto, hoy)
+        schema:
+          type: string
+          format: date
+          example: '2026-11-12'
+        example: '2026-11-12'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Agenda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agenda'
+              examples:
+                agenda:
+                  summary: agenda
+                  value:
+                    fecha: '2026-11-12'
+                    abierto: true
+                    motivo: null
+                    horaApertura: '10:00'
+                    horaCierre: '20:00'
+                    intervaloMin: 30
+                    resumen:
+                      total: 12
+                      porAtender: 8
+                      realizadas: 4
+                      canceladas: 1
+                    barberos:
+                    - barbero:
+                        id: 1
+                        nombre: Carlos
+                        apellidos: Navarro
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                        especialidad: Fades y degradados
+                        activo: true
+                      trabaja: true
+                      motivo: null
+                      horaInicio: '10:00'
+                      horaFin: '20:00'
+                      franjas:
+                      - hora: '10:00'
+                        estado: OCUPADA
+                        reservaId: 104
+                      - hora: '10:30'
+                        estado: OCUPADA
+                        reservaId: 109
+                      - hora: '11:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '11:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '12:00'
+                        estado: OCUPADA
+                        reservaId: 120
+                      - hora: '12:30'
+                        estado: OCUPADA
+                        reservaId: 120
+                      - hora: '13:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '13:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '14:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '14:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '15:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '15:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '16:00'
+                        estado: OCUPADA
+                        reservaId: 128
+                      - hora: '16:30'
+                        estado: OCUPADA
+                        reservaId: 128
+                      - hora: '17:00'
+                        estado: OCUPADA
+                        reservaId: 142
+                      - hora: '17:30'
+                        estado: OCUPADA
+                        reservaId: 142
+                      - hora: '18:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '18:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '19:00'
+                        estado: OCUPADA
+                        reservaId: 131
+                      - hora: '19:30'
+                        estado: LIBRE
+                        reservaId: null
+                      reservas:
+                      - id: 104
+                        codigo: BH-2611-0104
+                        fecha: '2026-11-12'
+                        horaInicio: '10:00'
+                        horaFin: '10:30'
+                        estado: REALIZADA
+                        origen: TELEFONO
+                        precio: 15.0
+                        observaciones: null
+                        servicio:
+                          id: 1
+                          nombre: Corte clásico
+                          duracionMin: 30
+                        barbero:
+                          id: 1
+                          nombreCompleto: Carlos Navarro
+                          fotoUrl: null
+                        cliente:
+                          id: 6
+                          nombreCompleto: Jordi Puig
+                          email: jordi.puig@mail.example
+                          telefono: 600 000 105
+                        creadaPor:
+                          id: 1
+                          nombreCompleto: Laura Gómez
+                          rol: RECEPCION
+                        fechaCreacion: '2026-11-10T10:05:00+01:00'
+                        fechaCancelacion: null
+                      - id: 109
+                        codigo: BH-2611-0109
+                        fecha: '2026-11-12'
+                        horaInicio: '10:30'
+                        horaFin: '10:50'
+                        estado: REALIZADA
+                        origen: APP
+                        precio: 10.0
+                        observaciones: null
+                        servicio:
+                          id: 4
+                          nombre: Arreglo de barba
+                          duracionMin: 20
+                        barbero:
+                          id: 1
+                          nombreCompleto: Carlos Navarro
+                          fotoUrl: null
+                        cliente:
+                          id: 7
+                          nombreCompleto: Sergio Lara
+                          email: sergio.lara@mail.example
+                          telefono: null
+                        creadaPor:
+                          id: 7
+                          nombreCompleto: Sergio Lara
+                          rol: CLIENTE
+                        fechaCreacion: '2026-11-10T21:30:00+01:00'
+                        fechaCancelacion: null
+                      - id: 117
+                        codigo: BH-2611-0117
+                        fecha: '2026-11-12'
+                        horaInicio: '11:00'
+                        horaFin: '11:30'
+                        estado: CANCELADA
+                        origen: APP
+                        precio: 15.0
+                        observaciones: null
+                        servicio:
+                          id: 1
+                          nombre: Corte clásico
+                          duracionMin: 30
+                        barbero:
+                          id: 1
+                          nombreCompleto: Carlos Navarro
+                          fotoUrl: null
+                        cliente:
+                          id: 9
+                          nombreCompleto: Dani Ruiz
+                          email: dani.ruiz@mail.example
+                          telefono: 600 000 107
+                        creadaPor:
+                          id: 9
+                          nombreCompleto: Dani Ruiz
+                          rol: CLIENTE
+                        fechaCreacion: '2026-11-11T08:20:00+01:00'
+                        fechaCancelacion: '2026-11-12T09:02:00+01:00'
+                      - id: 120
+                        codigo: BH-2611-0120
+                        fecha: '2026-11-12'
+                        horaInicio: '12:00'
+                        horaFin: '13:00'
+                        estado: REALIZADA
+                        origen: PRESENCIAL
+                        precio: 25.0
+                        observaciones: Cliente sin cuenta, ha venido al local.
+                        servicio:
+                          id: 3
+                          nombre: Corte + barba
+                          duracionMin: 60
+                        barbero:
+                          id: 1
+                          nombreCompleto: Carlos Navarro
+                          fotoUrl: null
+                        cliente:
+                          id: 8
+                          nombreCompleto: Pau Ferrer
+                          email: null
+                          telefono: 600 000 106
+                        creadaPor:
+                          id: 1
+                          nombreCompleto: Laura Gómez
+                          rol: RECEPCION
+                        fechaCreacion: '2026-11-12T11:55:00+01:00'
+                        fechaCancelacion: null
+                      - id: 128
+                        codigo: BH-2611-0128
+                        fecha: '2026-11-12'
+                        horaInicio: '16:00'
+                        horaFin: '16:45'
+                        estado: CONFIRMADA
+                        origen: APP
+                        precio: 18.0
+                        observaciones: null
+                        servicio:
+                          id: 2
+                          nombre: Fade
+                          duracionMin: 45
+                        barbero:
+                          id: 1
+                          nombreCompleto: Carlos Navarro
+                          fotoUrl: null
+                        cliente:
+                          id: 3
+                          nombreCompleto: Iván Soto
+                          email: ivan.soto@mail.example
+                          telefono: 600 000 102
+                        creadaPor:
+                          id: 3
+                          nombreCompleto: Iván Soto
+                          rol: CLIENTE
+                        fechaCreacion: '2026-11-11T19:10:00+01:00'
+                        fechaCancelacion: null
+                      - id: 142
+                        codigo: BH-2611-0142
+                        fecha: '2026-11-12'
+                        horaInicio: '17:00'
+                        horaFin: '17:45'
+                        estado: CONFIRMADA
+                        origen: APP
+                        precio: 18.0
+                        observaciones: null
+                        servicio:
+                          id: 2
+                          nombre: Fade
+                          duracionMin: 45
+                        barbero:
+                          id: 1
+                          nombreCompleto: Carlos Navarro
+                          fotoUrl: null
+                        cliente:
+                          id: 2
+                          nombreCompleto: Álex Romero
+                          email: alex.romero@mail.example
+                          telefono: 600 000 101
+                        creadaPor:
+                          id: 2
+                          nombreCompleto: Álex Romero
+                          rol: CLIENTE
+                        fechaCreacion: '2026-11-12T15:12:00+01:00'
+                        fechaCancelacion: null
+                      - id: 131
+                        codigo: BH-2611-0131
+                        fecha: '2026-11-12'
+                        horaInicio: '19:00'
+                        horaFin: '19:30'
+                        estado: CONFIRMADA
+                        origen: PRESENCIAL
+                        precio: 15.0
+                        observaciones: null
+                        servicio:
+                          id: 1
+                          nombre: Corte clásico
+                          duracionMin: 30
+                        barbero:
+                          id: 1
+                          nombreCompleto: Carlos Navarro
+                          fotoUrl: null
+                        cliente:
+                          id: 5
+                          nombreCompleto: Hugo Martín
+                          email: null
+                          telefono: 600 000 104
+                        creadaPor:
+                          id: 1
+                          nombreCompleto: Laura Gómez
+                          rol: RECEPCION
+                        fechaCreacion: '2026-11-09T17:15:00+01:00'
+                        fechaCancelacion: null
+                    - barbero:
+                        id: 2
+                        nombre: Rubén
+                        apellidos: Ortega
+                        nombreCompleto: Rubén Ortega
+                        fotoUrl: null
+                        especialidad: Barba y afeitado clásico
+                        activo: true
+                      trabaja: true
+                      motivo: null
+                      horaInicio: '10:00'
+                      horaFin: '20:00'
+                      franjas:
+                      - hora: '10:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '10:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '11:00'
+                        estado: OCUPADA
+                        reservaId: 147
+                      - hora: '11:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '12:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '12:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '13:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '13:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '14:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '14:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '15:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '15:30'
+                        estado: OCUPADA
+                        reservaId: 157
+                      - hora: '16:00'
+                        estado: OCUPADA
+                        reservaId: 157
+                      - hora: '16:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '17:00'
+                        estado: OCUPADA
+                        reservaId: 148
+                      - hora: '17:30'
+                        estado: OCUPADA
+                        reservaId: 148
+                      - hora: '18:00'
+                        estado: OCUPADA
+                        reservaId: 139
+                      - hora: '18:30'
+                        estado: OCUPADA
+                        reservaId: 139
+                      - hora: '19:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '19:30'
+                        estado: LIBRE
+                        reservaId: null
+                      reservas:
+                      - id: 147
+                        codigo: BH-2611-0147
+                        fecha: '2026-11-12'
+                        horaInicio: '11:00'
+                        horaFin: '11:20'
+                        estado: REALIZADA
+                        origen: APP
+                        precio: 10.0
+                        observaciones: null
+                        servicio:
+                          id: 4
+                          nombre: Arreglo de barba
+                          duracionMin: 20
+                        barbero:
+                          id: 2
+                          nombreCompleto: Rubén Ortega
+                          fotoUrl: null
+                        cliente:
+                          id: 10
+                          nombreCompleto: Laia Serra
+                          email: laia.serra@mail.example
+                          telefono: 600 000 108
+                        creadaPor:
+                          id: 10
+                          nombreCompleto: Laia Serra
+                          rol: CLIENTE
+                        fechaCreacion: '2026-11-10T09:00:00+01:00'
+                        fechaCancelacion: null
+                      - id: 157
+                        codigo: BH-2611-0157
+                        fecha: '2026-11-12'
+                        horaInicio: '15:30'
+                        horaFin: '16:15'
+                        estado: CONFIRMADA
+                        origen: APP
+                        precio: 19.0
+                        observaciones: null
+                        servicio:
+                          id: 2
+                          nombre: Fade
+                          duracionMin: 45
+                        barbero:
+                          id: 2
+                          nombreCompleto: Rubén Ortega
+                          fotoUrl: null
+                        cliente:
+                          id: 6
+                          nombreCompleto: Jordi Puig
+                          email: jordi.puig@mail.example
+                          telefono: 600 000 105
+                        creadaPor:
+                          id: 6
+                          nombreCompleto: Jordi Puig
+                          rol: CLIENTE
+                        fechaCreacion: '2026-11-12T15:10:00+01:00'
+                        fechaCancelacion: null
+                      - id: 148
+                        codigo: BH-2611-0148
+                        fecha: '2026-11-12'
+                        horaInicio: '17:00'
+                        horaFin: '18:00'
+                        estado: CONFIRMADA
+                        origen: TELEFONO
+                        precio: 25.0
+                        observaciones: null
+                        servicio:
+                          id: 3
+                          nombre: Corte + barba
+                          duracionMin: 60
+                        barbero:
+                          id: 2
+                          nombreCompleto: Rubén Ortega
+                          fotoUrl: null
+                        cliente:
+                          id: 9
+                          nombreCompleto: Dani Ruiz
+                          email: dani.ruiz@mail.example
+                          telefono: 600 000 107
+                        creadaPor:
+                          id: 1
+                          nombreCompleto: Laura Gómez
+                          rol: RECEPCION
+                        fechaCreacion: '2026-11-11T18:30:00+01:00'
+                        fechaCancelacion: null
+                      - id: 139
+                        codigo: BH-2611-0139
+                        fecha: '2026-11-12'
+                        horaInicio: '18:00'
+                        horaFin: '19:00'
+                        estado: CONFIRMADA
+                        origen: TELEFONO
+                        precio: 25.0
+                        observaciones: Llamar al 600 000 103 si hay retraso
+                        servicio:
+                          id: 3
+                          nombre: Corte + barba
+                          duracionMin: 60
+                        barbero:
+                          id: 2
+                          nombreCompleto: Rubén Ortega
+                          fotoUrl: null
+                        cliente:
+                          id: 4
+                          nombreCompleto: Marta Vidal
+                          email: null
+                          telefono: 600 000 103
+                        creadaPor:
+                          id: 1
+                          nombreCompleto: Laura Gómez
+                          rol: RECEPCION
+                        fechaCreacion: '2026-11-12T13:40:00+01:00'
+                        fechaCancelacion: null
+                    - barbero:
+                        id: 3
+                        nombre: Mateo
+                        apellidos: Ríos
+                        nombreCompleto: Mateo Ríos
+                        fotoUrl: null
+                        especialidad: Cortes clásicos, infantiles y a tijera
+                        activo: true
+                      trabaja: true
+                      motivo: null
+                      horaInicio: '14:00'
+                      horaFin: '20:00'
+                      franjas:
+                      - hora: '10:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '10:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '11:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '11:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '12:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '12:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '13:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '13:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '14:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '14:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '15:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '15:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '16:00'
+                        estado: OCUPADA
+                        reservaId: 149
+                      - hora: '16:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '17:00'
+                        estado: OCUPADA
+                        reservaId: 158
+                      - hora: '17:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '18:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '18:30'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '19:00'
+                        estado: LIBRE
+                        reservaId: null
+                      - hora: '19:30'
+                        estado: LIBRE
+                        reservaId: null
+                      reservas:
+                      - id: 149
+                        codigo: BH-2611-0149
+                        fecha: '2026-11-12'
+                        horaInicio: '16:00'
+                        horaFin: '16:30'
+                        estado: CONFIRMADA
+                        origen: APP
+                        precio: 15.0
+                        observaciones: null
+                        servicio:
+                          id: 1
+                          nombre: Corte clásico
+                          duracionMin: 30
+                        barbero:
+                          id: 3
+                          nombreCompleto: Mateo Ríos
+                          fotoUrl: null
+                        cliente:
+                          id: 7
+                          nombreCompleto: Sergio Lara
+                          email: sergio.lara@mail.example
+                          telefono: null
+                        creadaPor:
+                          id: 7
+                          nombreCompleto: Sergio Lara
+                          rol: CLIENTE
+                        fechaCreacion: '2026-11-11T20:05:00+01:00'
+                        fechaCancelacion: null
+                      - id: 158
+                        codigo: BH-2611-0158
+                        fecha: '2026-11-12'
+                        horaInicio: '17:00'
+                        horaFin: '17:30'
+                        estado: CONFIRMADA
+                        origen: TELEFONO
+                        precio: 15.0
+                        observaciones: Avisar si se retrasa el anterior
+                        servicio:
+                          id: 1
+                          nombre: Corte clásico
+                          duracionMin: 30
+                        barbero:
+                          id: 3
+                          nombreCompleto: Mateo Ríos
+                          fotoUrl: null
+                        cliente:
+                          id: 5
+                          nombreCompleto: Hugo Martín
+                          email: null
+                          telefono: 600 000 104
+                        creadaPor:
+                          id: 1
+                          nombreCompleto: Laura Gómez
+                          rol: RECEPCION
+                        fechaCreacion: '2026-11-12T15:10:00+01:00'
+                        fechaCancelacion: null
+                    - barbero:
+                        id: 5
+                        nombre: Aitor
+                        apellidos: Gil
+                        nombreCompleto: Aitor Gil
+                        fotoUrl: null
+                        especialidad: Diseños y líneas
+                        activo: true
+                      trabaja: false
+                      motivo: NO_TRABAJA
+                      horaInicio: null
+                      horaFin: null
+                      franjas:
+                      - hora: '10:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '10:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '11:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '11:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '12:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '12:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '13:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '13:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '14:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '14:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '15:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '15:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '16:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '16:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '17:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '17:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '18:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '18:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '19:00'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      - hora: '19:30'
+                        estado: FUERA_DE_JORNADA
+                        reservaId: null
+                      reservas: []
+                    generadaEn: '2026-11-12T15:10:00+01:00'
+                agenda_domingo:
+                  summary: agenda domingo
+                  value:
+                    fecha: '2026-11-15'
+                    abierto: false
+                    motivo: CERRADO
+                    horaApertura: null
+                    horaCierre: null
+                    intervaloMin: 30
+                    resumen:
+                      total: 0
+                      porAtender: 0
+                      realizadas: 0
+                      canceladas: 0
+                    barberos:
+                    - barbero:
+                        id: 1
+                        nombre: Carlos
+                        apellidos: Navarro
+                        nombreCompleto: Carlos Navarro
+                        fotoUrl: null
+                        especialidad: Fades y degradados
+                        activo: true
+                      trabaja: false
+                      motivo: CERRADO
+                      horaInicio: null
+                      horaFin: null
+                      franjas: []
+                      reservas: []
+                    - barbero:
+                        id: 2
+                        nombre: Rubén
+                        apellidos: Ortega
+                        nombreCompleto: Rubén Ortega
+                        fotoUrl: null
+                        especialidad: Barba y afeitado clásico
+                        activo: true
+                      trabaja: false
+                      motivo: CERRADO
+                      horaInicio: null
+                      horaFin: null
+                      franjas: []
+                      reservas: []
+                    - barbero:
+                        id: 3
+                        nombre: Mateo
+                        apellidos: Ríos
+                        nombreCompleto: Mateo Ríos
+                        fotoUrl: null
+                        especialidad: Cortes clásicos, infantiles y a tijera
+                        activo: true
+                      trabaja: false
+                      motivo: CERRADO
+                      horaInicio: null
+                      horaFin: null
+                      franjas: []
+                      reservas: []
+                    - barbero:
+                        id: 5
+                        nombre: Aitor
+                        apellidos: Gil
+                        nombreCompleto: Aitor Gil
+                        fotoUrl: null
+                        especialidad: Diseños y líneas
+                        activo: true
+                      trabaja: false
+                      motivo: CERRADO
+                      horaInicio: null
+                      horaFin: null
+                      franjas: []
+                      reservas: []
+                    generadaEn: '2026-11-12T15:10:00+01:00'
+        '400':
+          description: Fecha no válida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Un cliente pide la agenda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                agenda_cliente:
+                  summary: agenda cliente
+                  value:
+                    error:
+                      codigo: SIN_PERMISO
+                      mensaje: No tienes permiso para esta operación
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /clientes:
+    get:
+      tags:
+      - Clientes
+      summary: Buscar clientes (D31)
+      operationId: buscarClientes
+      description: |-
+        Busca por nombre, apellidos, email o teléfono. Máximo 20 resultados.
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: Texto a buscar
+        schema:
+          type: string
+        example: vidal
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Clientes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cliente'
+              examples:
+                clientes:
+                  summary: clientes
+                  value:
+                  - id: 4
+                    nombre: Marta
+                    apellidos: Vidal
+                    email: null
+                    telefono: 600 000 103
+                    avatarUrl: null
+                    rol: CLIENTE
+                    estado: SIN_CUENTA
+                    fechaRegistro: '2026-11-05T11:40:00+01:00'
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+    post:
+      tags:
+      - Clientes
+      summary: Alta de cliente sin cuenta (D31)
+      operationId: crearCliente
+      description: |-
+        Para reservas por teléfono o en el local. Estado SIN_CUENTA; el teléfono es obligatorio.
+
+        **Rol requerido:** RECEPCION
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NuevoClientePeticion'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cliente'
+              examples:
+                cliente_creado:
+                  summary: cliente creado
+                  value:
+                    id: 13
+                    nombre: Pol
+                    apellidos: Roca
+                    email: null
+                    telefono: 600 000 110
+                    avatarUrl: null
+                    rol: CLIENTE
+                    estado: SIN_CUENTA
+                    fechaRegistro: '2026-12-14T21:57:16+01:00'
+        '400':
+          description: Datos no válidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                cliente_validacion:
+                  summary: cliente validacion
+                  value:
+                    error:
+                      codigo: DATOS_NO_VALIDOS
+                      mensaje: Revisa los datos del formulario
+                      detalles:
+                      - campo: telefono
+                        mensaje: Teléfono no válido
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '409':
+          description: Email duplicado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+  /clientes/{id}:
+    get:
+      tags:
+      - Clientes
+      summary: Detalle de cliente
+      operationId: verCliente
+      description: |2-
+
+
+        **Rol requerido:** RECEPCION
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador
+        schema:
+          type: integer
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClienteDetalle'
+              examples:
+                cliente_detalle:
+                  summary: cliente detalle
+                  value:
+                    id: 4
+                    nombre: Marta
+                    apellidos: Vidal
+                    email: null
+                    telefono: 600 000 103
+                    avatarUrl: null
+                    rol: CLIENTE
+                    estado: SIN_CUENTA
+                    fechaRegistro: '2026-11-05T11:40:00+01:00'
+                    totalReservas: 1
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          description: No existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                cliente_no_existe:
+                  summary: cliente no existe
+                  value:
+                    error:
+                      codigo: CLIENTE_NO_ENCONTRADO
+                      mensaje: El cliente no existe
+                      detalles: []
+        '500':
+          $ref: '#/components/responses/ErrorInterno'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    NoAutenticado:
+      description: Sin token, token caducado o manipulado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            sin_token:
+              summary: sin token
+              value:
+                error:
+                  codigo: NO_AUTENTICADO
+                  mensaje: Debes iniciar sesión
+                  detalles: []
+            token_malo:
+              summary: token malo
+              value:
+                error:
+                  codigo: TOKEN_NO_VALIDO
+                  mensaje: La sesión ha caducado o no es válida. Vuelve a iniciar sesión.
+                  detalles: []
+    SinPermiso:
+      description: El rol no permite la operación
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            agenda_cliente:
+              summary: agenda cliente
+              value:
+                error:
+                  codigo: SIN_PERMISO
+                  mensaje: No tienes permiso para esta operación
+                  detalles: []
+    ErrorInterno:
+      description: Error no previsto
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: ERROR_INTERNO
+              mensaje: Ha ocurrido un error en el servidor. Inténtalo de nuevo más tarde.
+              detalles: []
+  schemas:
+    Error:
+      description: Formato común de todos los errores
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - codigo
+          - mensaje
+          - detalles
+          properties:
+            codigo:
+              type: string
+              description: Código estable que interpretan las apps (tabla de errores en la descripción de la API)
+              example: FRANJA_OCUPADA
+            mensaje:
+              type: string
+              description: Texto listo para mostrar al usuario
+            detalles:
+              type: array
+              items:
+                type: object
+                required:
+                - campo
+                - mensaje
+                properties:
+                  campo:
+                    type: string
+                    nullable: true
+                  mensaje:
+                    type: string
+                additionalProperties: false
+              description: Campos con error, o reservas en conflicto (campo = código de la reserva)
+          additionalProperties: false
+      additionalProperties: false
+    Mensaje:
+      type: object
+      required:
+      - mensaje
+      properties:
+        mensaje:
+          type: string
+      additionalProperties: false
+    EstadoPeticion:
+      description: Activar o desactivar
+      type: object
+      required:
+      - activo
+      properties:
+        activo:
+          type: boolean
+      additionalProperties: false
+    Rol:
+      type: string
+      enum:
+      - CLIENTE
+      - RECEPCION
+    EstadoCuenta:
+      type: string
+      enum:
+      - ACTIVA
+      - BLOQUEADA
+      - SIN_CUENTA
+    EstadoReserva:
+      type: string
+      enum:
+      - CONFIRMADA
+      - REALIZADA
+      - CANCELADA
+    OrigenReserva:
+      type: string
+      enum:
+      - APP
+      - TELEFONO
+      - PRESENCIAL
+    Usuario:
+      description: Tabla usuario (sin password_hash, que nunca sale de la API)
+      type: object
+      required:
+      - id
+      - nombre
+      - apellidos
+      - email
+      - telefono
+      - avatarUrl
+      - rol
+      - estado
+      - barberiaId
+      - fechaRegistro
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        apellidos:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        telefono:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        rol:
+          $ref: '#/components/schemas/Rol'
+        estado:
+          $ref: '#/components/schemas/EstadoCuenta'
+        barberiaId:
+          type: integer
+          nullable: true
+        fechaRegistro:
+          type: string
+          format: date-time
+          example: '2026-11-12T15:12:00+01:00'
+      additionalProperties: false
+    AuthRespuesta:
+      type: object
+      required:
+      - token
+      - tipo
+      - expiraEn
+      - usuario
+      properties:
+        token:
+          type: string
+          description: JWT HS256 con sub, rol y barberiaId
+        tipo:
+          type: string
+          enum:
+          - Bearer
+        expiraEn:
+          type: integer
+          description: Segundos (28800 = 8 h)
+        usuario:
+          $ref: '#/components/schemas/Usuario'
+      additionalProperties: false
+    RegistroPeticion:
+      type: object
+      required:
+      - nombre
+      - apellidos
+      - email
+      - password
+      - aceptaPrivacidad
+      properties:
+        nombre:
+          type: string
+          maxLength: 60
+        apellidos:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 120
+        password:
+          type: string
+          format: password
+          minLength: 8
+          description: Mínimo 8 caracteres, con letras y números
+        telefono:
+          type: string
+          pattern: ^\+?[0-9 ]{9,19}$
+          nullable: true
+        aceptaPrivacidad:
+          type: boolean
+          description: Debe ser true
+      additionalProperties: false
+    LoginPeticion:
+      type: object
+      required:
+      - email
+      - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+      additionalProperties: false
+    PerfilPeticion:
+      description: Solo se cambian los campos enviados
+      type: object
+      properties:
+        nombre:
+          type: string
+        apellidos:
+          type: string
+        email:
+          type: string
+          format: email
+        telefono:
+          type: string
+          pattern: ^\+?[0-9 ]{9,19}$
+          nullable: true
+      additionalProperties: false
+    CambioPasswordPeticion:
+      type: object
+      required:
+      - passwordActual
+      - passwordNueva
+      - passwordRepetida
+      properties:
+        passwordActual:
+          type: string
+        passwordNueva:
+          type: string
+          minLength: 8
+        passwordRepetida:
+          type: string
+      additionalProperties: false
+    DiaHorario:
+      type: object
+      required:
+      - dia
+      - abierto
+      - horaApertura
+      - horaCierre
+      properties:
+        dia:
+          type: string
+          enum:
+          - LUNES
+          - MARTES
+          - MIERCOLES
+          - JUEVES
+          - VIERNES
+          - SABADO
+          - DOMINGO
+        abierto:
+          type: boolean
+        horaApertura:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        horaCierre:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+      additionalProperties: false
+    Barberia:
+      type: object
+      required:
+      - id
+      - nombre
+      - descripcion
+      - direccion
+      - telefono
+      - email
+      - intervaloMin
+      - horario
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        descripcion:
+          type: string
+          nullable: true
+        direccion:
+          type: string
+        telefono:
+          type: string
+        email:
+          type: string
+        intervaloMin:
+          type: integer
+          description: Minutos entre franjas (30)
+        horario:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiaHorario'
+          minItems: 7
+          maxItems: 7
+      additionalProperties: false
+    HorarioSemanalPeticion:
+      type: object
+      required:
+      - dias
+      properties:
+        dias:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiaHorario'
+          minItems: 7
+          maxItems: 7
+          description: LUNES...DOMINGO en orden
+      additionalProperties: false
+    DiaEspecial:
+      description: Festivo (cerrado) u horario especial de un día. Prevalece sobre el horario semanal.
+      type: object
+      required:
+      - id
+      - fecha
+      - cerrado
+      - horaApertura
+      - horaCierre
+      - descripcion
+      properties:
+        id:
+          type: integer
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-12'
+        cerrado:
+          type: boolean
+        horaApertura:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        horaCierre:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        descripcion:
+          type: string
+      additionalProperties: false
+    DiaEspecialPeticion:
+      description: Si cerrado = false, horaApertura y horaCierre son obligatorias
+      type: object
+      required:
+      - fecha
+      - cerrado
+      - descripcion
+      properties:
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-12'
+        cerrado:
+          type: boolean
+        horaApertura:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        horaCierre:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        descripcion:
+          type: string
+          maxLength: 100
+      additionalProperties: false
+    Servicio:
+      type: object
+      required:
+      - id
+      - nombre
+      - descripcion
+      - precio
+      - duracionMin
+      - activo
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        descripcion:
+          type: string
+        precio:
+          type: number
+          example: 18.0
+        duracionMin:
+          type: integer
+        activo:
+          type: boolean
+      additionalProperties: false
+    ServicioPeticion:
+      type: object
+      required:
+      - nombre
+      - descripcion
+      - precio
+      - duracionMin
+      properties:
+        nombre:
+          type: string
+          maxLength: 80
+        descripcion:
+          type: string
+          maxLength: 255
+        precio:
+          type: number
+          minimum: 0
+          maximum: 999.99
+        duracionMin:
+          type: integer
+          minimum: 5
+          maximum: 240
+        activo:
+          type: boolean
+          default: true
+      additionalProperties: false
+    Barbero:
+      description: Profesional de la barbería (Sprint 03)
+      type: object
+      required:
+      - id
+      - nombre
+      - apellidos
+      - nombreCompleto
+      - fotoUrl
+      - especialidad
+      - activo
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        apellidos:
+          type: string
+        nombreCompleto:
+          type: string
+        fotoUrl:
+          type: string
+          nullable: true
+        especialidad:
+          type: string
+          nullable: true
+        activo:
+          type: boolean
+      additionalProperties: false
+    BarberoPeticion:
+      type: object
+      required:
+      - nombre
+      - apellidos
+      properties:
+        nombre:
+          type: string
+          maxLength: 60
+        apellidos:
+          type: string
+          maxLength: 100
+        especialidad:
+          type: string
+          maxLength: 100
+          nullable: true
+        activo:
+          type: boolean
+      additionalProperties: false
+    JornadaDia:
+      type: object
+      required:
+      - dia
+      - trabaja
+      - horaInicio
+      - horaFin
+      properties:
+        dia:
+          type: string
+          enum:
+          - LUNES
+          - MARTES
+          - MIERCOLES
+          - JUEVES
+          - VIERNES
+          - SABADO
+          - DOMINGO
+        trabaja:
+          type: boolean
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+      additionalProperties: false
+    JornadaSemanal:
+      type: object
+      required:
+      - barberoId
+      - dias
+      properties:
+        barberoId:
+          type: integer
+        dias:
+          type: array
+          items:
+            $ref: '#/components/schemas/JornadaDia'
+          minItems: 7
+          maxItems: 7
+      additionalProperties: false
+    JornadaSemanalPeticion:
+      type: object
+      required:
+      - dias
+      properties:
+        dias:
+          type: array
+          items:
+            $ref: '#/components/schemas/JornadaDia'
+          minItems: 7
+          maxItems: 7
+          description: LUNES...DOMINGO en orden
+      additionalProperties: false
+    Ausencia:
+      description: Vacaciones, baja o día libre de un barbero (días completos)
+      type: object
+      required:
+      - id
+      - barberoId
+      - fechaInicio
+      - fechaFin
+      - motivo
+      properties:
+        id:
+          type: integer
+        barberoId:
+          type: integer
+        fechaInicio:
+          type: string
+          format: date
+          example: '2026-11-12'
+        fechaFin:
+          type: string
+          format: date
+          example: '2026-11-12'
+        motivo:
+          type: string
+      additionalProperties: false
+    AusenciaPeticion:
+      type: object
+      required:
+      - fechaInicio
+      - fechaFin
+      - motivo
+      properties:
+        fechaInicio:
+          type: string
+          format: date
+          example: '2026-11-12'
+        fechaFin:
+          type: string
+          format: date
+          example: '2026-11-12'
+        motivo:
+          type: string
+          maxLength: 100
+      additionalProperties: false
+    Franja:
+      type: object
+      required:
+      - horaInicio
+      - horaFin
+      - estado
+      properties:
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          description: Fin si se reserva el servicio a esa hora
+        estado:
+          type: string
+          enum:
+          - LIBRE
+          - OCUPADA
+          - NO_CABE
+          - PASADA
+      additionalProperties: false
+    MotivoNoDisponible:
+      type: string
+      enum:
+      - CERRADO
+      - FESTIVO
+      - NO_TRABAJA
+      - AUSENCIA
+      description: Por qué el barbero no atiende ese día
+      nullable: true
+    Disponibilidad:
+      type: object
+      required:
+      - servicioId
+      - servicio
+      - duracionMin
+      - barberoId
+      - barbero
+      - fecha
+      - abierto
+      - trabaja
+      - motivo
+      - horaApertura
+      - horaCierre
+      - horaInicio
+      - horaFin
+      - intervaloMin
+      - franjas
+      properties:
+        servicioId:
+          type: integer
+        servicio:
+          type: string
+        duracionMin:
+          type: integer
+        barberoId:
+          type: integer
+        barbero:
+          type: string
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-12'
+        abierto:
+          type: boolean
+          description: La barbería abre ese día
+        trabaja:
+          type: boolean
+          description: El barbero atiende ese día
+        motivo:
+          $ref: '#/components/schemas/MotivoNoDisponible'
+        horaApertura:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        horaCierre:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          description: Inicio de la jornada del barbero ese día
+          nullable: true
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          description: Fin de la jornada del barbero ese día
+          nullable: true
+        intervaloMin:
+          type: integer
+        franjas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Franja'
+      additionalProperties: false
+    BarberoDisponible:
+      type: object
+      required:
+      - barbero
+      - trabaja
+      - motivo
+      - franjasLibres
+      - primeraLibre
+      properties:
+        barbero:
+          $ref: '#/components/schemas/Barbero'
+        trabaja:
+          type: boolean
+        motivo:
+          $ref: '#/components/schemas/MotivoNoDisponible'
+        franjasLibres:
+          type: integer
+        primeraLibre:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+      additionalProperties: false
+    DisponibilidadBarberos:
+      type: object
+      required:
+      - servicioId
+      - fecha
+      - barberos
+      properties:
+        servicioId:
+          type: integer
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-12'
+        barberos:
+          type: array
+          items:
+            $ref: '#/components/schemas/BarberoDisponible'
+      additionalProperties: false
+    Reserva:
+      type: object
+      required:
+      - id
+      - codigo
+      - fecha
+      - horaInicio
+      - horaFin
+      - estado
+      - origen
+      - precio
+      - observaciones
+      - servicio
+      - barbero
+      - cliente
+      - creadaPor
+      - fechaCreacion
+      - fechaCancelacion
+      properties:
+        id:
+          type: integer
+        codigo:
+          type: string
+          example: BH-2611-0142
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-12'
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+        estado:
+          $ref: '#/components/schemas/EstadoReserva'
+        origen:
+          $ref: '#/components/schemas/OrigenReserva'
+        precio:
+          type: number
+        observaciones:
+          type: string
+          nullable: true
+        servicio:
+          type: object
+          required:
+          - id
+          - nombre
+          - duracionMin
+          properties:
+            id:
+              type: integer
+            nombre:
+              type: string
+            duracionMin:
+              type: integer
+          additionalProperties: false
+        barbero:
+          type: object
+          required:
+          - id
+          - nombreCompleto
+          - fotoUrl
+          properties:
+            id:
+              type: integer
+            nombreCompleto:
+              type: string
+            fotoUrl:
+              type: string
+              nullable: true
+          additionalProperties: false
+        cliente:
+          type: object
+          required:
+          - id
+          - nombreCompleto
+          - email
+          - telefono
+          properties:
+            id:
+              type: integer
+            nombreCompleto:
+              type: string
+            email:
+              type: string
+              nullable: true
+            telefono:
+              type: string
+              nullable: true
+          additionalProperties: false
+        creadaPor:
+          type: object
+          required:
+          - id
+          - nombreCompleto
+          - rol
+          properties:
+            id:
+              type: integer
+            nombreCompleto:
+              type: string
+            rol:
+              $ref: '#/components/schemas/Rol'
+          additionalProperties: false
+        fechaCreacion:
+          type: string
+          format: date-time
+          example: '2026-11-12T15:12:00+01:00'
+        fechaCancelacion:
+          type: string
+          format: date-time
+          example: '2026-11-12T15:12:00+01:00'
+          nullable: true
+      additionalProperties: false
+    ListaReservas:
+      type: object
+      required:
+      - total
+      - limite
+      - desplazamiento
+      - reservas
+      properties:
+        total:
+          type: integer
+        limite:
+          type: integer
+        desplazamiento:
+          type: integer
+        reservas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reserva'
+      additionalProperties: false
+    ReservaPeticion:
+      type: object
+      required:
+      - servicioId
+      - barberoId
+      - fecha
+      - horaInicio
+      properties:
+        servicioId:
+          type: integer
+        barberoId:
+          type: integer
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-12'
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+        clienteId:
+          type: integer
+          description: Solo RECEPCION (obligatorio)
+        origen:
+          type: string
+          enum:
+          - TELEFONO
+          - PRESENCIAL
+          description: 'Solo RECEPCION (obligatorio). CLIENTE: APP automático'
+        observaciones:
+          type: string
+          maxLength: 255
+          nullable: true
+      additionalProperties: false
+    GestionReservaPeticion:
+      type: object
+      properties:
+        estado:
+          type: string
+          enum:
+          - REALIZADA
+        observaciones:
+          type: string
+          maxLength: 255
+          nullable: true
+      additionalProperties: false
+    ReasignacionPeticion:
+      type: object
+      required:
+      - barberoId
+      - fecha
+      - horaInicio
+      properties:
+        barberoId:
+          type: integer
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-12'
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+      additionalProperties: false
+    FranjaAgenda:
+      type: object
+      required:
+      - hora
+      - estado
+      - reservaId
+      properties:
+        hora:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+        estado:
+          type: string
+          enum:
+          - LIBRE
+          - OCUPADA
+          - FUERA_DE_JORNADA
+        reservaId:
+          type: integer
+          nullable: true
+      additionalProperties: false
+    ColumnaBarbero:
+      type: object
+      required:
+      - barbero
+      - trabaja
+      - motivo
+      - horaInicio
+      - horaFin
+      - franjas
+      - reservas
+      properties:
+        barbero:
+          $ref: '#/components/schemas/Barbero'
+        trabaja:
+          type: boolean
+        motivo:
+          $ref: '#/components/schemas/MotivoNoDisponible'
+        horaInicio:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        horaFin:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        franjas:
+          type: array
+          items:
+            $ref: '#/components/schemas/FranjaAgenda'
+        reservas:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reserva'
+          description: Todas las del barbero ese día, también canceladas
+      additionalProperties: false
+    Agenda:
+      type: object
+      required:
+      - fecha
+      - abierto
+      - motivo
+      - horaApertura
+      - horaCierre
+      - intervaloMin
+      - resumen
+      - barberos
+      - generadaEn
+      properties:
+        fecha:
+          type: string
+          format: date
+          example: '2026-11-12'
+        abierto:
+          type: boolean
+        motivo:
+          type: string
+          enum:
+          - CERRADO
+          - FESTIVO
+          nullable: true
+        horaApertura:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        horaCierre:
+          type: string
+          pattern: ^([01][0-9]|2[0-3]):[0-5][0-9]$
+          example: '17:00'
+          nullable: true
+        intervaloMin:
+          type: integer
+        resumen:
+          type: object
+          required:
+          - total
+          - porAtender
+          - realizadas
+          - canceladas
+          properties:
+            total:
+              type: integer
+              description: Reservas no canceladas
+            porAtender:
+              type: integer
+            realizadas:
+              type: integer
+            canceladas:
+              type: integer
+          additionalProperties: false
+        barberos:
+          type: array
+          items:
+            $ref: '#/components/schemas/ColumnaBarbero'
+          description: Una columna por barbero activo (y por los inactivos con citas ese día)
+        generadaEn:
+          type: string
+          format: date-time
+          example: '2026-11-12T15:12:00+01:00'
+      additionalProperties: false
+    Cliente:
+      type: object
+      required:
+      - id
+      - nombre
+      - apellidos
+      - email
+      - telefono
+      - avatarUrl
+      - rol
+      - estado
+      - fechaRegistro
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        apellidos:
+          type: string
+        email:
+          type: string
+          nullable: true
+        telefono:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        rol:
+          $ref: '#/components/schemas/Rol'
+        estado:
+          $ref: '#/components/schemas/EstadoCuenta'
+        fechaRegistro:
+          type: string
+          format: date-time
+          example: '2026-11-12T15:12:00+01:00'
+      additionalProperties: false
+    ClienteDetalle:
+      type: object
+      required:
+      - id
+      - nombre
+      - apellidos
+      - email
+      - telefono
+      - avatarUrl
+      - rol
+      - estado
+      - fechaRegistro
+      - totalReservas
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        apellidos:
+          type: string
+        email:
+          type: string
+          nullable: true
+        telefono:
+          type: string
+          nullable: true
+        avatarUrl:
+          type: string
+          nullable: true
+        rol:
+          $ref: '#/components/schemas/Rol'
+        estado:
+          $ref: '#/components/schemas/EstadoCuenta'
+        fechaRegistro:
+          type: string
+          format: date-time
+          example: '2026-11-12T15:12:00+01:00'
+        totalReservas:
+          type: integer
+      additionalProperties: false
+    NuevoClientePeticion:
+      type: object
+      required:
+      - nombre
+      - apellidos
+      - telefono
+      properties:
+        nombre:
+          type: string
+          maxLength: 60
+        apellidos:
+          type: string
+          maxLength: 100
+        telefono:
+          type: string
+          pattern: ^\+?[0-9 ]{9,19}$
+        email:
+          type: string
+          format: email
+          nullable: true
+      additionalProperties: false
