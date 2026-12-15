@@ -24,6 +24,11 @@ object Formatos {
     fun yaPaso(fecha: String, horaFin: String): Boolean =
         java.time.LocalDateTime.of(LocalDate.parse(fecha), java.time.LocalTime.parse(horaFin)).isBefore(java.time.LocalDateTime.now())
 
+    /** true si la cita aún no ha empezado: misma regla que sp_cancelar_reserva (si no, 409 RESERVA_PASADA). */
+    fun sePuedeCancelar(estado: String, fecha: String, horaInicio: String): Boolean =
+        estado == "CONFIRMADA" &&
+            java.time.LocalDateTime.of(LocalDate.parse(fecha), java.time.LocalTime.parse(horaInicio)).isAfter(java.time.LocalDateTime.now())
+
     fun precio(p: Double) = if (p % 1.0 == 0.0) "${p.toInt()} €" else String.format(ES, "%.2f €", p)
 
     fun motivo(m: String?) = when (m) {

@@ -161,7 +161,7 @@ fun DetalleReservaPantalla(vm: DetalleReservaViewModel, direccion: String, alVol
                     FilaDato("Origen", when (r.origen) { "APP" -> "App móvil"; "TELEFONO" -> "Por teléfono"; else -> "En el local" })
                     FilaDato("Lugar", direccion, negrita = false)
                 }
-                if (r.estado == "CONFIRMADA") {
+                if (Formatos.sePuedeCancelar(r.estado, r.fecha, r.horaInicio)) {
                     Text("Si no puedes venir, cancélala para que otra persona pueda usar la hora.", color = Bh.Gris,
                         style = MaterialTheme.typography.bodySmall)
                     Button({ confirmar = true }, Modifier.fillMaxWidth().height(52.dp), enabled = !cancelando,
