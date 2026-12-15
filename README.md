@@ -55,4 +55,6 @@ Sin backend: `java -jar entregables/barberhub-recepcion.jar --demo` (datos simul
 | Escritorio | Funciona con backend real | 78 pruebas SDD de DTOs ✅ · capturas reales · sincronización vista en directo |
 | Android | Funciona con backend real | 2 pruebas SDD (todos los ejemplos del contrato) ✅ · probada en emulador (Pixel 6, API 35): registro, login, reserva, mis reservas, cancelación, negocio y perfil ✅ · capturas en `documentation/capturas/android/` |
 
+Vídeo: testing/E2E_BarberHub_Sprint03.mp4 (demostración E2E real, 1:42: Android y escritorio en paralelo).
+
 Git: rama `sprint03-multibarbero` sobre la base del Sprint 02 (`main`).

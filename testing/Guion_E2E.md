@@ -1,5 +1,8 @@
 # Guion de la demostración E2E (≤ 3 minutos)
 
+**Vídeo: testing/E2E_BarberHub_Sprint03.mp4** (1:42). Grabado el 15/12/2026 con el backend real: Android (cliente) y escritorio (recepción) en paralelo. Álex reserva Fade con Rubén hoy a las 14:30 (BH-2612-0162) y aparece en la agenda con el aviso; en Android esa hora de Rubén ya sale «Ocupada»; recepción reserva por teléfono a Marta Vidal con Carlos a la misma hora (BH-2612-0163): dos barberos a la vez; Álex cancela la de Rubén y su franja vuelve a estar libre en el escritorio.
+La reserva con Carlos la hace recepción porque un mismo cliente no puede tener dos reservas a la vez (CLIENTE_OCUPADO).
+
 **Preparación:** BD recién instalada (`barberhub.sql` crea reservas de demo para hoy), API en marcha, escritorio con sesión de Laura en la **Agenda de hoy**, emulador con la app y sesión de **Álex**.
 
 | Tiempo | Acción | Qué se ve |
