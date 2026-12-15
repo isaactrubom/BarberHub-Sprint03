@@ -16,3 +16,5 @@
 Pruebas automáticas que respaldan cada paso: `backend/.../ReservasMultiBarberoTest` (casos 1-9 por HTTP) y `testing/bd/test_reglas_bd.py`. Resultados en `testing/resultados/`.
 
 Verificado en este entorno: reserva creada por la API como cliente con la agenda de escritorio abierta → aviso y bloque nuevos (ver `documentation/capturas/desktop/D20b_agenda_reserva_llega_desde_app.png`).
+
+Verificado con Android (15/12/2026, emulador API 35): reserva Fade → Rubén → hoy 17:00 confirmada en la app a las 11:32:22 y visible en la agenda de escritorio a las 11:32:23 con el aviso «Nueva reserva desde la app»; cancelada después desde la app y franja libre otra vez (ver `documentation/capturas/e2e/`).

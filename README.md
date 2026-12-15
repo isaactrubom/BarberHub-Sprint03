@@ -41,6 +41,7 @@ java -jar entregables/barberhub-recepcion.jar
 # 4. Android: instalar entregables/BarberHub.apk en el emulador (usa 10.0.2.2)
 #    Cliente de prueba: alex.romero@mail.example / Barber2026!
 #    En un móvil real: en la bienvenida, pulsar "Servidor" y poner http://IP-DEL-PC:8080/api/v1/
+#    (el APK release solo permite HTTP hacia 10.0.2.2/localhost: para la IP del PC usa el APK debug o HTTPS)
 ```
 
 Sin backend: `java -jar entregables/barberhub-recepcion.jar --demo` (datos simulados del contrato).
@@ -52,6 +53,6 @@ Sin backend: `java -jar entregables/barberhub-recepcion.jar --demo` (datos simul
 | BD multi-barbero + migración | Funciona | 23 pruebas pytest (casos 1-7, triggers, migración) ✅ |
 | API REST | Funciona | 25 JUnit: contrato OpenAPI en cada respuesta + casos 1-9 por HTTP ✅ |
 | Escritorio | Funciona con backend real | 78 pruebas SDD de DTOs ✅ · capturas reales · sincronización vista en directo |
-| Android | Compila (APK debug y release) | 2 pruebas SDD (todos los ejemplos del contrato) ✅ · **no se ha ejecutado en emulador** (el entorno de construcción no tiene aceleración KVM): probadlo en Android Studio |
+| Android | Funciona con backend real | 2 pruebas SDD (todos los ejemplos del contrato) ✅ · probada en emulador (Pixel 6, API 35): registro, login, reserva, mis reservas, cancelación, negocio y perfil ✅ · capturas en `documentation/capturas/android/` |
 
 Git: rama `sprint03-multibarbero` sobre la base del Sprint 02 (`main`).
