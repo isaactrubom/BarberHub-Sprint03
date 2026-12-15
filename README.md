@@ -14,9 +14,9 @@ Reservas para barberías con **varios barberos**: app **Android** para clientes,
 | `documentation/` | Memoria técnica, diagramas y capturas reales |
 | `presentation/` | Presentación de la defensa |
 
-## Si vienes de GitHub: compila primero
+## Volver a compilar los ejecutables (opcional)
 
-La carpeta `entregables/` (JAR y APK ya compilados) solo va en el ZIP de la entrega. Desde el repositorio, genérala así (Java 21, Maven y Android SDK):
+`entregables/` ya trae el APK y los JAR compilados. Si cambias el código, regenéralos así (Java 21, Maven y Android SDK):
 
 ```bash
 mkdir -p entregables
