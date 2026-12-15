@@ -99,7 +99,7 @@ private fun TarjetaReserva(r: Reserva, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Bh.Superficie).clickable(onClick = onClick).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(r.servicio.nombre, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            ChipEstado(r.estado)
+            ChipEstado(r.estado, Formatos.yaPaso(r.fecha, r.horaFin))
         }
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
             Icon(Icons.Outlined.CalendarToday, null, Modifier.size(16.dp), tint = Bh.Gris)
@@ -149,7 +149,7 @@ fun DetalleReservaPantalla(vm: DetalleReservaViewModel, direccion: String, alVol
                         Text(r.servicio.nombre, style = MaterialTheme.typography.headlineMedium)
                         Text(r.codigo, color = Bh.Gris)
                     }
-                    ChipEstado(r.estado)
+                    ChipEstado(r.estado, Formatos.yaPaso(r.fecha, r.horaFin))
                 }
                 mensaje?.let { if (r.estado == "CANCELADA") CajaInfo(it) else CajaError(it) }
                 Tarjeta {

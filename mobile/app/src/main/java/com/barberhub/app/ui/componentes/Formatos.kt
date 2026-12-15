@@ -20,6 +20,10 @@ object Formatos {
         }
     }
 
+    /** true si la cita ya ha terminado (para no mostrar "Confirmada" en una cita pasada). */
+    fun yaPaso(fecha: String, horaFin: String): Boolean =
+        java.time.LocalDateTime.of(LocalDate.parse(fecha), java.time.LocalTime.parse(horaFin)).isBefore(java.time.LocalDateTime.now())
+
     fun precio(p: Double) = if (p % 1.0 == 0.0) "${p.toInt()} €" else String.format(ES, "%.2f €", p)
 
     fun motivo(m: String?) = when (m) {

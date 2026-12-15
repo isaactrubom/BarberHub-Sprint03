@@ -76,9 +76,10 @@ fun BarraSuperior(titulo: String, alVolver: (() -> Unit)? = null) {
 @Composable
 fun FilaDato(etiqueta: String, valor: String, negrita: Boolean = true) {
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(etiqueta, color = Bh.Gris, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(etiqueta, color = Bh.Gris, style = MaterialTheme.typography.bodyMedium, maxLines = 1,
+            modifier = Modifier.padding(end = 16.dp))
         Text(valor, style = MaterialTheme.typography.bodyMedium, fontWeight = if (negrita) FontWeight.SemiBold else null,
-            textAlign = TextAlign.End)
+            textAlign = TextAlign.End, modifier = Modifier.weight(1f))
     }
     HorizontalDivider(color = Bh.Fondo)
 }
@@ -99,11 +100,13 @@ fun CajaError(texto: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ChipEstado(estado: String) {
-    val (fondo, color, texto) = when (estado) {
-        "CONFIRMADA" -> Triple(Bh.VerdeSuave, Bh.Verde, "Confirmada")
-        "REALIZADA" -> Triple(Bh.Info, Color(0xFF3F4A5A), "Realizada")
-        "CANCELADA" -> Triple(Bh.RojoSuave, Bh.Rojo, "Cancelada")
+fun ChipEstado(estado: String, yaPaso: Boolean = false) {
+    val (fondo, color, texto) = when {
+        // Cita pasada que recepción aún no ha marcado como realizada
+        estado == "CONFIRMADA" && yaPaso -> Triple(Bh.DoradoSuave, Color(0xFF8A6D3B), "Pendiente de asistencia")
+        estado == "CONFIRMADA" -> Triple(Bh.VerdeSuave, Bh.Verde, "Confirmada")
+        estado == "REALIZADA" -> Triple(Bh.Info, Color(0xFF3F4A5A), "Realizada")
+        estado == "CANCELADA" -> Triple(Bh.RojoSuave, Bh.Rojo, "Cancelada")
         else -> Triple(Bh.Info, Bh.Gris, estado)
     }
     Text("● $texto", Modifier.clip(RoundedCornerShape(50)).background(fondo).padding(horizontal = 10.dp, vertical = 4.dp),

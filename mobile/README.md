@@ -12,4 +12,4 @@ Abrir la carpeta `mobile/` con Android Studio (JDK 17+). HTTP en claro solo est�
 
 Flujo de reserva: Servicio → **Barbero** → Fecha (solo días en que abre la barbería y trabaja el barbero) → Hora (franjas de ese barbero, se refrescan cada 20 s) → Revisar → Confirmada. Mis reservas se refresca cada 15 s y con «deslizar para actualizar».
 
-**Pendiente de verificar por el equipo:** la app compila y sus pruebas pasan, pero no se ha podido abrir en un emulador en el entorno donde se generó. Probad el flujo completo en Android Studio antes de la defensa.
+**Verificado (15/12/2026):** probada en emulador Pixel 6 (Android 15, API 35) con el APK release y el backend real: registro, login, catálogo, reserva en 4 pasos, Mis reservas, detalle, cancelación, Negocio y Perfil. Capturas en `documentation/capturas/android/`. El APK release solo permite HTTP hacia 10.0.2.2/localhost; para un móvil real en la red local usa el APK debug o HTTPS.
